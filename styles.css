@@ -1,0 +1,262 @@
+:root {
+  --bg: #0f0f12;
+  --surface: #18181c;
+  --surface-hover: #1f1f24;
+  --border: #2a2a30;
+  --text: #e8e8ec;
+  --text-muted: #90909c;
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --alert-bg: #1e1b2e;
+  --alert-border: #6366f1;
+  --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.12);
+  --priority-high: #f59e0b;
+  --priority-medium: #3b82f6;
+  --radius: 10px;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* Alert banner */
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: var(--alert-bg);
+  border-bottom: 2px solid var(--alert-border);
+  flex-wrap: wrap;
+}
+
+.alert-banner.hidden {
+  display: none;
+}
+
+.alert-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.alert-text {
+  flex: 1;
+  min-width: 200px;
+}
+
+.alert-cta {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.alert-cta:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+/* Main layout */
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+}
+
+.hero {
+  margin-bottom: 40px;
+}
+
+.hero h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.section-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.section-desc {
+  margin: 0 0 20px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Actions list */
+.actions-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.action-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.action-card:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+
+.action-card.confirming {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.action-card.done {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+.priority-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.priority-badge.high {
+  background: rgba(245, 158, 11, 0.2);
+  color: var(--priority-high);
+}
+
+.priority-badge.medium {
+  background: rgba(59, 130, 246, 0.2);
+  color: var(--priority-medium);
+}
+
+.action-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.action-title {
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.action-detail {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.action-agent {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.confirm-btn {
+  flex-shrink: 0;
+  padding: 10px 20px;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.confirm-btn:hover {
+  background: var(--accent-hover);
+}
+
+.confirm-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Activity log */
+.activity-section {
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.activity-log {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.activity-log li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.activity-log li:last-child {
+  border-bottom: none;
+}
+
+.activity-time {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.activity-msg {
+  flex: 1;
+}
+
+.activity-msg.success {
+  color: var(--success);
+}
+
+.empty-state {
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 16px 0;
+}

@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+(function (m, a, z, e) {
+  var s, t, u, v;
+  try {
+    t = m.sessionStorage.getItem('maze-us');
+  } catch (err) {}
+
+  if (!t) {
+    t = new Date().getTime();
+    try {
+      m.sessionStorage.setItem('maze-us', t);
+    } catch (err) {}
+  }
+
+  u = document.currentScript || (function () {
+    var w = document.getElementsByTagName('script');
+    return w[w.length - 1];
+  })();
+  v = u && u.nonce;
+
+  s = a.createElement('script');
+  s.src = z + '?apiKey=' + e;
+  s.async = true;
+  if (v) s.setAttribute('nonce', v);
+  a.getElementsByTagName('head')[0].appendChild(s);
+  m.mazeUniversalSnippetApiKey = e;
+})(window, document, 'https://snippet.maze.co/maze-universal-loader.js', '1bb9dbee-e83f-4021-8c31-1c00e59297cc');
+  </script>
+  <!-- Unified single-column prototype. Classic 3-column version: companion-classic.html. index.html redirects here. -->
+  <title>Chat with Winston – Companion</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f0f12; color: #e8e8ec; min-height: 100vh; line-height: 1.5; display: flex; flex-direction: column; }
+    .companion-greeting-card { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; flex-shrink: 0; margin: 0 0 12px; padding: 14px 16px; background: linear-gradient(145deg, rgba(30, 27, 46, 0.95) 0%, rgba(22, 22, 28, 0.98) 100%); border: 1px solid rgba(99, 102, 241, 0.22); border-radius: 12px; box-shadow: 0 4px 28px rgba(0, 0, 0, 0.22); }
+    .companion-greeting-card.hidden { display: none !important; }
+    .companion-greeting-icon { font-size: 1.45rem; flex-shrink: 0; line-height: 1; margin-top: 2px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3)); }
+    .companion-greeting-copy { flex: 1; min-width: 200px; }
+    .companion-greeting-heading { margin: 0 0 6px; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; color: #f4f4f8; }
+    .companion-greeting-sub { margin: 0; font-size: 0.9rem; line-height: 1.55; color: #b4b4be; }
+    .companion-greeting-sub strong { color: #e8e8ec; font-weight: 600; }
+    .companion-greeting-dismiss { flex-shrink: 0; align-self: center; padding: 8px 14px; font-size: 0.8rem; }
+    .back-link { color: #90909c; font-size: 0.9rem; text-decoration: none; margin-bottom: 24px; display: inline-block; }
+    .back-link:hover { color: #e8e8ec; }
+    .app-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    .sidebar { width: 260px; flex-shrink: 0; padding: 24px 20px; background: #18181c; border-right: 1px solid #2a2a30; overflow-y: auto; display: flex; flex-direction: column; min-height: 0; }
+    .sidebar h1 { font-size: 1.25rem; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .sidebar .mode-options { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; flex: 1; min-height: 0; }
+    .mode-btn.active { border-color: #6366f1; background: #1e1b2e; }
+    .workspace-split { flex: 1; display: flex; min-width: 0; min-height: 0; overflow: hidden; transition: flex 0.2s ease; }
+    .workspace-main { flex: 1 1 50%; min-width: 280px; min-height: 0; overflow: auto; padding: 32px 24px 48px; border-right: 1px solid #2a2a30; transition: flex 0.2s ease; }
+    .workspace-split.task-panel-open .workspace-main { flex: 1 1 52%; min-width: 260px; }
+    .confirmations-column { flex: 0 0 min(420px, 36vw); min-width: 300px; max-width: 520px; min-height: 0; background: linear-gradient(180deg, #12121a 0%, #0f0f14 100%); border-left: 1px solid #2e2e38; padding: 16px 16px 22px; overflow: hidden; display: flex; flex-direction: column; box-shadow: inset 4px 0 24px rgba(99, 102, 241, 0.05); transition: flex 0.2s ease, max-width 0.2s ease, min-width 0.2s ease; }
+    .confirmations-column.task-panel-open { flex: 0 0 min(460px, 40vw); min-width: min(340px, 92vw); max-width: 560px; }
+    .task-chat-panel { display: none; flex-direction: column; flex-shrink: 0; margin: 12px -4px 14px; padding: 14px 14px 16px; background: linear-gradient(165deg, #1e1b2e 0%, #16161c 100%); border: 1px solid rgba(99, 102, 241, 0.35); border-radius: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
+    .task-chat-panel.is-visible { display: flex; }
+    .task-chat-panel-header { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 8px; }
+    .task-chat-thread:empty { display: none; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+    .task-chat-close { flex-shrink: 0; padding: 6px 12px; font-size: 0.75rem; font-weight: 600; font-family: inherit; color: #90909c; background: transparent; border: 1px solid #2a2a30; border-radius: 8px; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+    .task-chat-close:hover { color: #e8e8ec; border-color: #6366f1; }
+    .task-chat-task-title { font-size: 0.8rem; color: #a5b4fc; margin: 0 0 12px; line-height: 1.4; font-weight: 500; }
+    .task-chat-thread { display: flex; flex-direction: column; gap: 10px; max-height: min(280px, 36vh); overflow-y: auto; margin-bottom: 12px; padding: 2px 0; }
+    .task-chat-bubble { max-width: 100%; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; line-height: 1.45; }
+    .task-chat-bubble--assistant { align-self: flex-start; background: #0f0f14; border: 1px solid #2e2e38; color: #d4d4dc; }
+    .task-chat-bubble--user { align-self: flex-end; background: #3730a3; border: 1px solid #6366f1; color: #f5f5ff; margin-left: 24px; }
+    .task-chat-input { width: 100%; min-height: 72px; padding: 10px 12px; font-size: 0.875rem; font-family: inherit; background: #0f0f12; border: 1px solid #3f3f48; border-radius: 8px; color: #e8e8ec; resize: vertical; line-height: 1.45; }
+    .task-chat-input:focus { outline: none; border-color: #6366f1; }
+    .task-chat-input::placeholder { color: #60606c; }
+    .task-chat-send-row { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .task-chat-send-row .confirm-btn { padding: 9px 18px; font-size: 0.85rem; }
+    .confirmations-feed-block { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid #252530; padding-top: 14px; margin-top: 4px; overflow: hidden; }
+    .confirmations-column.confirmations-mode-simple .confirmations-feed-block { border-top: none; margin-top: 0; padding-top: 0; }
+    .confirmations-feed-intro { flex-shrink: 0; padding-bottom: 4px; }
+    .confirmations-feed-scroll { flex: 1; min-height: 120px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+    .action-card.action-card--selected { border-color: #6366f1; box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.4); background: #1a1828; }
+    .confirmations-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #252530; }
+    .confirmations-header-icons { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; align-items: center; }
+    .confirmations-header-icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(145deg, #3730a3 0%, #6366f1 100%); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; box-shadow: 0 3px 10px rgba(99, 102, 241, 0.25); color: #e8e8ec; }
+    .confirmations-header-icon--conversation { background: linear-gradient(145deg, #5b21b6 0%, #8b5cf6 100%); box-shadow: 0 3px 12px rgba(139, 92, 246, 0.35); }
+    .confirmations-header-icon--conversation svg { width: 18px; height: 18px; stroke: #f5f3ff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .confirmations-mode-simple .confirmations-header-icon--conversation { display: none; }
+    .confirmations-header-text { flex: 1; min-width: 0; }
+    .confirmations-context-label { display: none; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin: 0 0 6px; }
+    .confirmations-column.task-selected .confirmations-context-label { display: none; }
+    .confirmations-column.task-selected .confirmations-desc { display: none; }
+    .confirmations-column.task-selected .confirmations-header-icons { display: none; }
+    .confirmations-column.task-selected .confirmations-header { margin-bottom: 8px; padding-bottom: 8px; }
+    .confirmations-column.task-selected .confirmations-title { margin: 0; line-height: 1.3; }
+    .confirmations-column.task-selected .task-chat-task-title { display: none; }
+    .confirmations-column .confirmations-title { font-size: 1.02rem; font-weight: 700; margin: 0 0 4px; color: #e8e8ec; letter-spacing: -0.02em; }
+    .confirmations-column .confirmations-desc { font-size: 0.76rem; color: #90909c; margin: 0; line-height: 1.4; }
+    .confirmations-feed-label { font-size: 0.62rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin: 0 0 8px; }
+    .confirmations-feed-label--scroll { flex-shrink: 0; margin-top: 8px; margin-bottom: 8px; }
+    .panel-content { display: none; max-width: 800px; margin: 0; }
+    .panel-content.active { display: block; }
+    @media (max-width: 1100px) {
+      .workspace-split { flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+      .workspace-main { border-right: none; border-bottom: 1px solid #2a2a30; flex: 1 1 52%; min-height: 0; overflow: auto; }
+      .confirmations-column { flex: 1 1 48%; max-width: none; min-width: 0; min-height: 200px; border-left: none; border-top: 1px solid #2a2a30; overflow: hidden; }
+      .confirmations-column.task-panel-open { min-height: 280px; max-width: none; }
+    }
+    .app { max-width: 720px; margin: 0 auto; }
+    .hero { margin-bottom: 40px; }
+    .hero h1 { font-size: 2rem; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .tagline { margin: 0; color: #90909c; font-size: 1rem; }
+    .section-title { font-size: 1.125rem; font-weight: 600; margin: 0 0 4px; }
+    .section-desc { margin: 0 0 20px; color: #90909c; font-size: 0.9rem; }
+    .actions-list { list-style: none; padding: 0; margin: 0 0 48px; display: flex; flex-direction: column; gap: 12px; }
+    .action-card { background: #18181c; border: 1px solid #2a2a30; border-radius: 10px; padding: 16px 20px; display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; transition: background 0.15s, border-color 0.15s; }
+    .action-card > .confirm-btn { margin-left: auto; flex-shrink: 0; }
+    .action-card:hover { background: #1f1f24; border-color: #6366f1; }
+    .action-card.confirming { opacity: 0.7; pointer-events: none; }
+    .priority-badge { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 8px; border-radius: 6px; flex-shrink: 0; }
+    .priority-badge.high { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+    .priority-badge.medium { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+    .priority-badge.low { background: rgba(107, 114, 128, 0.2); color: #9ca3af; }
+    .action-content { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
+    .action-title { font-weight: 600; margin: 0 0 4px; }
+    .action-detail { font-size: 0.875rem; color: #90909c; margin: 0; white-space: pre-line; }
+    .action-agent { font-family: ui-monospace, monospace; font-size: 0.75rem; color: #90909c; margin-top: 4px; }
+    .confirm-btn { flex-shrink: 0; padding: 10px 20px; font-size: 0.9rem; font-weight: 600; color: #0f0f12; background: #6366f1; border: none; border-radius: 10px; cursor: pointer; transition: background 0.15s; }
+    .confirm-btn:hover { background: #818cf8; }
+    .action-draft { background: #0f0f12; border: 1px solid #2a2a30; border-radius: 8px; padding: 12px 14px; margin: 12px 0; font-size: 0.9rem; color: #e8e8ec; line-height: 1.5; }
+    .action-draft-label { font-size: 0.8rem; color: #90909c; margin-bottom: 6px; display: block; }
+    .action-options { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 12px; width: 100%; }
+    .action-options .confirm-btn { margin: 0; }
+    .btn-secondary { padding: 10px 20px; font-size: 0.9rem; font-weight: 600; color: #e8e8ec; background: transparent; border: 1px solid #2a2a30; border-radius: 10px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .btn-secondary:hover { border-color: #6366f1; background: #1f1f24; }
+    .backup-candidates { margin: 12px 0 0; display: flex; flex-direction: column; gap: 10px; }
+    .backup-candidate { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; padding: 12px 14px; background: #0f0f12; border: 1px solid #2a2a30; border-radius: 8px; }
+    .backup-candidate .backup-candidate-info { flex: 1 1 200px; margin-right: auto; }
+    .backup-candidate-info { flex: 1; min-width: 0; }
+    .backup-candidate-name { font-weight: 600; margin: 0 0 2px; }
+    .backup-candidate-meta { font-size: 0.85rem; color: #90909c; margin: 0; }
+    .candidate-profile-link { color: #6366f1; text-decoration: underline; cursor: pointer; }
+    .candidate-profile-link:hover { color: #818cf8; }
+    .scheduling-confirm-panel { margin-top: 16px; padding: 16px; background: #1e1b2e; border: 1px solid #6366f1; border-radius: 10px; }
+    .scheduling-confirm-panel p { margin: 0 0 14px; font-size: 0.95rem; line-height: 1.5; color: #e8e8ec; }
+    .scheduling-slots-list { list-style: none; padding: 0; margin: 0 0 14px; }
+    .scheduling-slots-list li { padding: 8px 12px; margin-bottom: 8px; background: #0f0f12; border: 1px solid #2a2a30; border-radius: 8px; font-size: 0.9rem; color: #e8e8ec; }
+    .scheduling-slots-editable { list-style: none; padding: 0; margin: 0 0 14px; }
+    .scheduling-slots-editable li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; padding: 8px 10px; background: #0f0f12; border: 1px solid #2a2a30; border-radius: 8px; }
+    .scheduling-slots-editable .scheduling-slot-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #90909c; min-width: 52px; flex-shrink: 0; }
+    .scheduling-slot-input { flex: 1; min-width: 180px; padding: 8px 12px; font-size: 0.9rem; font-family: inherit; background: #18181c; border: 1px solid #3f3f48; border-radius: 8px; color: #e8e8ec; }
+    .scheduling-slot-input:focus { outline: none; border-color: #6366f1; }
+    .scheduling-slot-input::placeholder { color: #60606c; }
+    .candidate-list-wrap { margin: 12px 0 0; }
+    .candidate-list-label { font-size: 0.8rem; color: #90909c; margin-bottom: 6px; display: block; }
+    .candidate-list { list-style: none; padding: 0; margin: 0; max-height: 160px; overflow-y: auto; background: #0f0f12; border: 1px solid #2a2a30; border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; }
+    .candidate-list li { padding: 4px 0; border-bottom: 1px solid #1a1a1e; }
+    .candidate-list li:last-child { border-bottom: none; }
+    .template-options { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; justify-content: flex-end; width: 100%; }
+    .template-option { padding: 10px 18px; font-size: 0.9rem; font-weight: 600; color: #e8e8ec; background: #0f0f12; border: 2px solid #2a2a30; border-radius: 10px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .template-option:hover { border-color: #6366f1; background: #1f1f24; }
+    .template-option.selected { border-color: #6366f1; background: #1e1b2e; color: #e8e8ec; }
+    .confirmations-column .activity-log { flex: none; min-width: 0; margin: 0; }
+    .confirmations-feed-scroll .activity-log { min-height: 80px; }
+    .activity-log { list-style: none; padding: 0; margin: 0; }
+    .confirmation-card { display: flex; gap: 10px; align-items: flex-start; padding: 10px 10px 10px 8px; margin-bottom: 8px; background: #18181f; border-radius: 10px; border: 1px solid #2a2a34; border-left: 3px solid #6366f1; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); transition: border-color 0.15s, transform 0.12s; }
+    .confirmation-card:hover { border-color: #3f3f4d; transform: translateX(-1px); }
+    .confirmation-card--success { border-left-color: #22c55e; background: linear-gradient(105deg, rgba(34, 197, 94, 0.08) 0%, #18181f 42%); }
+    .confirmation-card--success:hover { border-color: rgba(34, 197, 94, 0.35); }
+    .confirmation-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.85rem; line-height: 1; }
+    .confirmation-card--success .confirmation-icon { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .confirmation-card:not(.confirmation-card--success) .confirmation-icon { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
+    .confirmation-body { flex: 1; min-width: 0; }
+    .confirmation-msg { margin: 0 0 6px; font-size: 0.8rem; line-height: 1.45; color: #e4e4ea; }
+    .confirmation-card--success .confirmation-msg { color: #ecfdf5; }
+    .confirmation-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .confirmation-time { font-family: ui-monospace, monospace; font-size: 0.7rem; color: #6b7280; padding: 3px 8px; background: #0f0f14; border-radius: 6px; border: 1px solid #252530; }
+    .confirmation-badge { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 7px; border-radius: 4px; }
+    .confirmation-badge--done { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .confirmation-badge--run { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
+    .activity-log .empty-state { padding: 20px 12px; text-align: center; border: 2px dashed #2a2a34; border-radius: 10px; background: rgba(99, 102, 241, 0.03); font-size: 0.78rem; line-height: 1.45; color: #90909c; font-style: normal; }
+    .activity-log .empty-state::before { content: "📋"; display: block; font-size: 1.4rem; margin-bottom: 8px; opacity: 0.7; }
+    .empty-state { color: #90909c; font-style: italic; padding: 16px 0; }
+    .mode-btn { display: block; width: 100%; padding: 16px 18px; font-family: inherit; font-size: 0.95rem; font-weight: 600; text-align: left; color: #e8e8ec; background: #0f0f12; border: 2px solid #2a2a30; border-radius: 10px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .mode-btn:hover { border-color: #6366f1; background: #1f1f24; }
+    .mode-btn .mode-label { display: block; margin-bottom: 4px; }
+    .mode-btn .mode-desc { font-size: 0.875rem; font-weight: 400; color: #90909c; }
+    .curious-view .curious-hero { margin-bottom: 24px; }
+    .curious-view .curious-hero h1 { font-size: 1.5rem; margin: 0 0 4px; }
+    .curious-swipe-hint { font-size: 0.85rem; color: #90909c; margin-bottom: 16px; }
+    .curious-cards-wrap { margin: 0 -24px 32px; overflow: hidden; }
+    .curious-cards { list-style: none; padding: 12px 24px 24px; margin: 0; display: flex; flex-direction: row; gap: 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+    .curious-cards::-webkit-scrollbar { height: 8px; }
+    .curious-cards::-webkit-scrollbar-track { background: #18181c; border-radius: 4px; }
+    .curious-cards::-webkit-scrollbar-thumb { background: #2a2a30; border-radius: 4px; }
+    .curious-card { scroll-snap-align: start; flex: 0 0 280px; min-width: 280px; min-height: 160px; background: #18181c; border: 1px solid #2a2a30; border-radius: 12px; padding: 20px; transition: border-color 0.15s, background 0.15s; cursor: pointer; display: flex; flex-direction: column; text-align: left; }
+    .curious-card:hover { border-color: #6366f1; background: #1f1f24; }
+    .curious-card:active { opacity: 0.95; }
+    .curious-card h3 { font-size: 1.1rem; margin: 0 0 8px; }
+    .curious-card p { font-size: 0.9rem; color: #90909c; margin: 0; line-height: 1.5; flex: 1; }
+    .curious-card .card-open { color: #6366f1; font-weight: 600; font-size: 0.9rem; margin-top: 12px; }
+    .curious-card .card-open:hover { text-decoration: underline; }
+    .kb-answer { background: #0f0f12; border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 0.9rem; border: 1px solid #2a2a30; line-height: 1.5; color: #e8e8ec; }
+    .kb-synopsis-heading { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #6366f1; margin: 0 0 8px; }
+    .kb-response { margin-top: 24px; padding-top: 24px; border-top: 1px solid #2a2a30; }
+    .kb-examples-list { list-style: none; padding: 0; margin: 0 0 8px; }
+    .kb-examples-list li { padding: 0; margin-bottom: 8px; background: #0f0f12; border: 1px solid #2a2a30; border-radius: 8px; overflow: hidden; transition: border-color 0.15s; }
+    .kb-examples-list li:hover { border-color: #6366f1; }
+    .kb-sample-btn { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 12px 14px; margin: 0; font-family: inherit; font-size: 0.9rem; color: #e8e8ec; text-align: left; background: transparent; border: none; cursor: pointer; line-height: 1.45; }
+    .kb-sample-btn:hover { background: #1a1a22; }
+    .kb-sample-btn:focus { outline: 2px solid #6366f1; outline-offset: -2px; }
+    .kb-link { color: #6366f1; font-size: 0.875rem; display: inline-block; margin-top: 12px; }
+    .kb-link:hover { text-decoration: underline; }
+    .thumbs { display: flex; gap: 12px; margin-top: 12px; }
+    .thumbs button { background: none; border: 1px solid #2a2a30; color: #90909c; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.875rem; }
+    .thumbs button:hover { color: #e8e8ec; border-color: #6366f1; }
+    .thumbs button.active { border-color: #6366f1; color: #6366f1; }
+    .qa-input-wrap { display: flex; gap: 8px; margin-top: 12px; align-items: flex-end; }
+    .qa-input { flex: 1; padding: 10px 14px; font-size: 0.9rem; background: #0f0f12; border: 1px solid #2a2a30; border-radius: 8px; color: #e8e8ec; }
+    .qa-input::placeholder { color: #60606c; }
+    .qa-synopsis { margin-bottom: 24px; padding: 14px 16px; background: #141418; border: 1px solid #2a2a30; border-radius: 10px; font-size: 0.9rem; color: #b8b8c0; line-height: 1.55; }
+    .qa-synopsis strong { color: #e8e8ec; }
+    .qa-examples-title { font-size: 1rem; font-weight: 600; margin: 0 0 8px; color: #e8e8ec; }
+    .qa-examples-hint { font-size: 0.8rem; color: #90909c; margin: 0 0 12px; }
+    .qa-examples-list { list-style: none; padding: 0; margin: 0 0 20px; }
+    .qa-examples-list li { padding: 0; margin-bottom: 8px; background: #0f0f12; border: 1px solid #2a2a30; border-radius: 8px; overflow: hidden; transition: border-color 0.15s; }
+    .qa-examples-list li:hover { border-color: #6366f1; }
+    .qa-sample-btn { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 12px 14px; margin: 0; font-family: inherit; font-size: 0.9rem; color: #e8e8ec; text-align: left; background: transparent; border: none; border-radius: 8px; cursor: pointer; line-height: 1.45; }
+    .qa-sample-btn:hover { background: #1a1a22; }
+    .qa-sample-btn:focus { outline: 2px solid #6366f1; outline-offset: -2px; }
+    .qa-sample-btn .qa-ex-check { flex-shrink: 0; }
+    .qa-dialog-label { display: block; font-size: 0.85rem; font-weight: 600; color: #90909c; margin-bottom: 8px; }
+    .qa-dialog { width: 100%; min-height: 100px; padding: 12px 14px; font-size: 0.95rem; font-family: inherit; background: #0f0f12; border: 1px solid #2a2a30; border-radius: 8px; color: #e8e8ec; resize: vertical; line-height: 1.5; }
+    .qa-dialog:focus { outline: none; border-color: #6366f1; }
+    .qa-dialog::placeholder { color: #60606c; }
+    .analytics-history { font-size: 0.875rem; color: #90909c; margin-top: 12px; }
+    .analytics-history ul { margin: 8px 0 0; padding-left: 20px; }
+    .analytics-agent-intro { max-width: 720px; font-size: 0.95rem; line-height: 1.6; color: #c8c8d0; margin-bottom: 20px; }
+    .analytics-agent-intro p { margin: 0 0 12px; }
+    .analytics-agent-intro p.analytics-agent-lead { font-size: 1.05rem; color: #e8e8ec; }
+    .analytics-suggestions-heading { font-size: 0.9rem; font-weight: 600; color: #e8e8ec; margin: 20px 0 12px !important; }
+    .analytics-suggestion-list { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 10px; }
+    .analytics-suggestion-list li { margin: 0; }
+    .analytics-suggestion-btn { display: block; width: 100%; text-align: left; padding: 14px 16px; font-family: inherit; font-size: 0.9rem; color: #e8e8ec; line-height: 1.45; background: #0f0f12; border: 1px solid #2a2a30; border-radius: 10px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .analytics-suggestion-btn:hover { border-color: #6366f1; background: #1a1a22; }
+    .analytics-suggestion-btn:focus { outline: 2px solid #6366f1; outline-offset: 2px; }
+    .analytics-response-panel { max-width: 720px; margin-bottom: 28px; padding: 16px 18px; background: #141418; border: 1px solid #3f3f55; border-radius: 10px; border-left: 3px solid #6366f1; }
+    .analytics-response-panel .analytics-response-q { font-size: 0.8rem; font-weight: 600; color: #90909c; margin: 0 0 10px; }
+    .analytics-response-panel .analytics-response-a { font-size: 0.9rem; color: #e8e8ec; line-height: 1.55; white-space: pre-line; margin: 0; }
+    .analytics-freeform-block { max-width: 720px; margin-top: 8px; padding-top: 24px; border-top: 1px solid #2a2a30; }
+    .analytics-freeform-block .qa-dialog-label { margin-bottom: 8px; }
+    .analytics-freeform-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+    .kb-freeform-block { max-width: 720px; margin-top: 28px; padding-top: 24px; border-top: 1px solid #2a2a30; }
+    .kb-freeform-block .qa-dialog-label { margin-bottom: 8px; }
+    .kb-freeform-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+    .kb-freeform-response { margin-bottom: 16px; }
+    .agent-help-chat-block { max-width: 720px; margin-top: 28px; padding-top: 24px; border-top: 1px solid #2a2a30; }
+    #content-curious .curious-cards-wrap { margin: 0 0 32px; }
+    #content-curious .curious-cards { padding: 0; }
+    #content-curious .curious-cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 0; max-width: 100%; }
+    #content-curious .curious-cards-grid .curious-card { flex: none; min-width: 0; width: 100%; max-width: none; scroll-snap-align: unset; min-height: 168px; }
+    .curious-card-badge { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; padding: 5px 9px; border-radius: 6px; margin: 0 0 10px; align-self: flex-start; line-height: 1.2; }
+    .curious-card-badge--interactive { background: rgba(99, 102, 241, 0.22); color: #c4b5fd; border: 1px solid rgba(99, 102, 241, 0.45); }
+    .curious-card-badge--info { background: rgba(75, 85, 99, 0.35); color: #9ca3af; border: 1px solid #3f3f48; }
+    .curious-card--info { border-style: dashed; border-color: #35353c; }
+    .curious-card--info:hover { border-color: #4b5563; }
+    .curious-card .card-open--info { color: #9ca3af; }
+    .curious-overview-banner { margin-bottom: 18px; padding: 10px 14px; background: rgba(75, 85, 99, 0.2); border: 1px solid #3f3f48; border-radius: 8px; font-size: 0.82rem; color: #b8b8c4; line-height: 1.45; }
+    @media (max-width: 960px) {
+      #content-curious .curious-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      #content-curious .curious-cards-grid { grid-template-columns: 1fr; }
+    }
+    .conversation-thread { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; min-height: 200px; max-height: min(420px, 50vh); overflow-y: auto; padding: 4px 0; }
+    .conversation-bubble { max-width: 92%; padding: 12px 16px; border-radius: 12px; font-size: 0.95rem; line-height: 1.5; white-space: pre-line; }
+    .independent-chat-wrap { max-width: 640px; }
+    .conversation-bubble--assistant { align-self: flex-start; background: #1e1b2e; border: 1px solid #3f3f55; color: #e8e8ec; border-bottom-left-radius: 4px; }
+    .conversation-bubble--user { align-self: flex-end; background: #3730a3; border: 1px solid #6366f1; color: #f5f5ff; border-bottom-right-radius: 4px; }
+    .conversation-bubble--suggestions { max-width: 100%; }
+    .unified-example-questions { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
+    .unified-example-questions li { margin: 0; padding: 10px 12px; font-size: 0.84rem; line-height: 1.45; color: #d4d4dc; background: rgba(0, 0, 0, 0.22); border: 1px solid #35353e; border-radius: 8px; }
+    .unified-example-footer { margin: 14px 0 0; font-size: 0.78rem; line-height: 1.45; color: #90909c; }
+    .conversation-compose { margin-top: 8px; }
+    .conversation-compose .confirm-btn { margin-top: 12px; }
+    .independent-magic-link-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px solid #3f3f55; }
+    .independent-magic-link-btn { width: 100%; max-width: 280px; }
+    .independent-magic-link-btn:disabled { opacity: 0.75; cursor: default; }
+    .unified-shell { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; max-width: min(1240px, 100%); width: 100%; margin: 0 auto; padding: 0 20px 32px; }
+    .unified-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 0 8px; border-bottom: 1px solid #2a2a30; flex-shrink: 0; }
+    .unified-header-title-block { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
+    .unified-header-mascot-wrap { flex-shrink: 0; display: flex; align-items: flex-end; justify-content: center; background: #0f0f12; }
+    .unified-header-mascot { display: block; width: 44px; height: auto; object-fit: contain; object-position: left bottom; }
+    .unified-header h1 { font-size: 1.5rem; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
+    .unified-header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .unified-header-actions .btn-secondary { padding: 8px 14px; font-size: 0.82rem; }
+    .btn-explore-agents {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px 10px 16px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #0c0b14;
+      background: linear-gradient(135deg, #e0e7ff 0%, #a5b4fc 28%, #6366f1 72%, #4f46e5 100%);
+      border: none;
+      border-radius: 11px;
+      cursor: pointer;
+      box-shadow: 0 2px 16px rgba(99, 102, 241, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.22) inset, 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      animation: btn-explore-glow 2.8s ease-in-out infinite;
+    }
+    .btn-explore-agents:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 4px 26px rgba(99, 102, 241, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.28) inset, 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+      transform: translateY(-2px);
+    }
+    .btn-explore-agents:active {
+      transform: translateY(0);
+      filter: brightness(0.96);
+    }
+    .btn-explore-agents:focus { outline: none; box-shadow: 0 2px 16px rgba(99, 102, 241, 0.5), 0 0 0 3px rgba(99, 102, 241, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.22) inset; }
+    .btn-explore-agents:focus:not(:focus-visible) { box-shadow: 0 2px 16px rgba(99, 102, 241, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.22) inset; }
+    .btn-explore-agents-icon { flex-shrink: 0; display: flex; color: #312e81; }
+    .btn-explore-agents-arrow { flex-shrink: 0; font-size: 1.05em; font-weight: 800; line-height: 1; color: #1e1b4b; margin-left: 2px; transition: transform 0.2s ease; }
+    .btn-explore-agents:hover .btn-explore-agents-arrow { transform: translateX(3px); }
+    @keyframes btn-explore-glow {
+      0%, 100% { box-shadow: 0 2px 16px rgba(99, 102, 241, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.22) inset, 0 0 20px rgba(129, 140, 248, 0.2); }
+      50% { box-shadow: 0 4px 22px rgba(99, 102, 241, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.25) inset, 0 0 28px rgba(165, 180, 252, 0.35); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-explore-agents { animation: none; }
+      .btn-explore-agents:hover .btn-explore-agents-arrow { transform: none; }
+    }
+    .unified-split { display: flex; flex: 1; min-height: 0; gap: 0 24px; align-items: stretch; padding-top: 12px; scroll-margin-top: 12px; }
+    .unified-col-actions { flex: 1 1 42%; min-width: 0; max-width: 560px; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 20px; border-right: 1px solid #2a2a30; }
+    .unified-col-conversation { flex: 1 1 58%; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .unified-col-conversation .independent-chat-wrap { max-width: none; }
+    .unified-col-conversation .companion-greeting-card { margin-bottom: 8px; }
+    .unified-welcome-intro { flex-shrink: 0; margin: 0 0 12px; padding: 12px 14px; background: linear-gradient(145deg, #1e1b2e 0%, #16161f 100%); border: 1px solid rgba(99, 102, 241, 0.28); border-radius: 10px; }
+    .unified-thread-preamble { margin: 0 0 14px !important; }
+    .unified-welcome-intro-body { margin: 0; font-size: 0.88rem; line-height: 1.55; color: #d4d4dc; white-space: pre-line; }
+    .unified-section-title { font-size: 1.02rem; font-weight: 600; margin: 0 0 4px; }
+    .top-priorities-heading { margin: 0 0 8px; padding: 11px 14px 11px 12px; font-size: 1.14rem; font-weight: 700; letter-spacing: -0.02em; color: #f8f8fc; background: linear-gradient(95deg, rgba(99, 102, 241, 0.28) 0%, rgba(99, 102, 241, 0.08) 45%, rgba(30, 27, 46, 0.4) 100%); border-left: 4px solid #a5b4fc; border-radius: 10px; box-shadow: 0 2px 20px rgba(99, 102, 241, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+    .unified-section-desc { margin: 0 0 10px; color: #90909c; font-size: 0.8rem; line-height: 1.4; }
+    .unified-all-actions { margin: 10px 0 14px; padding: 10px 12px; background: #141418; border: 1px solid #2a2a30; border-radius: 10px; }
+    .unified-all-actions summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; color: #e8e8ec; }
+    .unified-all-actions summary::-webkit-details-marker { color: #6366f1; }
+    .unified-all-actions[open] summary { margin-bottom: 12px; }
+    .unified-col-conversation .unified-chat-block { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 0; padding-top: 8px; border-top: none; background: transparent; overflow: hidden; }
+    .unified-col-conversation .unified-chat-block .confirmations-feed-label { flex-shrink: 0; margin-top: 0; margin-bottom: 8px; }
+    /* Stack = scrollable history above, composer pinned below (same idea as Cursor chat). */
+    .unified-col-conversation .unified-chat-block .unified-chat-stack {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+    .unified-col-conversation .unified-chat-block .unified-thread-scroll {
+      flex: 1 1 0%;
+      min-height: 0;
+      max-height: none;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 12px;
+      border: 1px dashed #45454f;
+      border-radius: 10px;
+      background: rgba(99, 102, 241, 0.05);
+    }
+    .unified-col-conversation .unified-chat-block .unified-thread-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+    .unified-col-conversation .unified-chat-block .conversation-compose {
+      flex-shrink: 0;
+      margin-top: 0;
+      padding-top: 12px;
+      border-top: 1px solid #2a2a30;
+    }
+    .clear-task-focus-btn { margin-bottom: 8px; padding: 6px 12px; font-size: 0.78rem; align-self: flex-start; }
+    .unified-chat-block { flex-shrink: 0; margin-top: 0; padding-top: 10px; border-top: 1px solid #2a2a30; background: linear-gradient(180deg, rgba(15, 15, 18, 0.92) 0%, #0f0f12 30%); }
+    .unified-thread-placeholder { margin: 0; padding: 10px 12px; font-size: 0.82rem; color: #6b7280; line-height: 1.45; font-style: italic; border: 1px dashed #2e2e38; border-radius: 8px; background: rgba(99, 102, 241, 0.04); }
+    .unified-col-conversation .unified-chat-block .unified-thread-placeholder {
+      min-height: min(220px, 34vh);
+      padding: 24px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.88rem;
+      color: #7c7c8a;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+    }
+    #top-actions-list { gap: 8px; margin-bottom: 12px !important; }
+    #top-actions-list .action-card { padding: 10px 12px; gap: 10px; align-items: flex-start; }
+    #top-actions-list .action-content { flex: 1 1 160px; min-width: 0; }
+    #top-actions-list .action-title { font-size: 0.92rem; margin: 0 0 2px; line-height: 1.3; }
+    #top-actions-list .action-detail { font-size: 0.75rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
+    #top-actions-list .action-agent { font-size: 0.65rem; margin-top: 4px; }
+    #top-actions-list .priority-badge { font-size: 0.65rem; padding: 2px 6px; }
+    #top-actions-list .action-draft { font-size: 0.78rem; padding: 8px 10px; margin: 8px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #top-actions-list .action-draft-label { font-size: 0.72rem; margin-bottom: 4px; }
+    #top-actions-list .action-options { margin-top: 8px; }
+    #top-actions-list .confirm-btn { padding: 7px 12px; font-size: 0.78rem; }
+    #top-actions-list .btn-secondary { padding: 7px 12px; font-size: 0.78rem; }
+    #top-actions-list .template-options { margin-top: 8px; gap: 8px; }
+    #top-actions-list .template-option { padding: 7px 12px; font-size: 0.78rem; }
+    #top-actions-list .candidate-list { max-height: 88px; font-size: 0.75rem; }
+    #top-actions-list .backup-candidates { max-height: 100px; overflow-y: auto; }
+    .conversation-context-chip { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #a5b4fc; margin-bottom: 6px; }
+    .curious-overlay { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: stretch; justify-content: flex-end; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity 0.2s ease, visibility 0.2s; }
+    .curious-overlay.is-open { pointer-events: auto; visibility: visible; opacity: 1; }
+    .curious-overlay-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
+    .curious-overlay-panel { position: relative; width: min(100%, 720px); max-width: 100%; background: #0f0f12; border-left: 1px solid #2a2a30; box-shadow: -12px 0 40px rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; min-height: 0; overflow: hidden; transform: translateX(100%); transition: transform 0.22s ease; }
+    .curious-overlay.is-open .curious-overlay-panel { transform: translateX(0); }
+    .curious-overlay-header { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #2a2a30; background: #12121a; }
+    .curious-overlay-header h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+    .curious-overlay-body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 20px 32px; -webkit-overflow-scrolling: touch; }
+    .curious-overlay-view.hidden { display: none !important; }
+    .curious-overlay .curious-cards-wrap { margin: 0 0 24px; overflow: visible; }
+    .curious-overlay .curious-cards.curious-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding: 0;
+      margin: 0;
+      overflow-x: visible;
+      overflow-y: visible;
+      flex-direction: unset;
+      scroll-snap-type: none;
+      list-style: none;
+      max-width: 100%;
+    }
+    .curious-overlay .curious-cards-grid .curious-card {
+      flex: none;
+      min-width: 0;
+      width: 100%;
+      max-width: none;
+      scroll-snap-align: unset;
+      min-height: 152px;
+      padding: 16px;
+    }
+    .curious-overlay .curious-cards-grid .curious-card h3 { font-size: 1rem; }
+    .curious-overlay .curious-cards-grid .curious-card p { font-size: 0.82rem; line-height: 1.45; }
+    @media (max-width: 420px) {
+      .curious-overlay .curious-cards.curious-cards-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .unified-split { flex-direction: column; gap: 20px 0; }
+      .unified-col-actions {
+        flex: 1 1 auto;
+        max-width: none;
+        max-height: min(48vh, 520px);
+        border-right: none;
+        padding-right: 0;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #2a2a30;
+      }
+      .unified-col-conversation { flex: 1 1 auto; min-height: min(42vh, 400px); overflow: visible; }
+    }
+    @media (max-width: 560px) {
+      .unified-shell { padding-left: 16px; padding-right: 16px; }
+      .curious-overlay-panel { width: 100%; border-left: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout" style="display:flex;justify-content:center;min-height:0;">
+    <div class="unified-shell" id="companion-root">
+      <header class="unified-header">
+        <div class="unified-header-title-block">
+          <div class="unified-header-mascot-wrap" aria-hidden="true">
+            <img src="assets/winston-mascot.png" width="58" height="47" class="unified-header-mascot" alt="" />
+          </div>
+          <div>
+            <h1>Chat with Winston</h1>
+            <p class="tagline" style="margin:4px 0 0;font-size:0.9rem;">Pending actions on the left — welcome and chat with Winston on the right</p>
+          </div>
+        </div>
+        <div class="unified-header-actions">
+          <button type="button" class="btn-explore-agents" id="btn-explore-agents" aria-label="Explore agents — open specialist capabilities">
+            <span class="btn-explore-agents-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M12 2l1.2 6.8L20 8.5l-5.2 4.8L16.4 20 12 16.8 7.6 20l1.6-6.7L4 8.5l6.8-1.3L12 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="rgba(99,102,241,0.25)"/>
+                <circle cx="12" cy="11" r="2" fill="currentColor"/>
+              </svg>
+            </span>
+            Explore agents
+            <span class="btn-explore-agents-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </header>
+      <div class="unified-split" id="companion">
+        <aside class="unified-col-actions" aria-label="Pending actions">
+          <section aria-labelledby="top-actions-heading">
+            <h2 id="top-actions-heading" class="unified-section-title top-priorities-heading">Your Top Priorities</h2>
+            <p class="unified-section-desc">Tap a card below to engage with it — make amendments in the chat on the right or click confirm when you’re ready to action it!</p>
+            <ul class="actions-list" id="top-actions-list" aria-label="Top three pending actions"></ul>
+          </section>
+          <details class="unified-all-actions" id="details-more-actions">
+            <summary>All other pending actions</summary>
+            <ul class="actions-list" id="rest-actions-list" aria-label="Additional pending actions"></ul>
+          </details>
+        </aside>
+        <div class="unified-col-conversation" role="region" aria-label="Welcome and conversation">
+          <div class="companion-greeting-card" id="companion-greeting-card" role="region" aria-labelledby="companion-greeting-heading" aria-live="polite">
+            <span class="companion-greeting-icon" aria-hidden="true">☀️</span>
+            <div class="companion-greeting-copy">
+              <h2 class="companion-greeting-heading" id="companion-greeting-heading">Good morning, Natalie</h2>
+              <p class="companion-greeting-sub" id="companion-greeting-sub"></p>
+            </div>
+            <button type="button" class="companion-greeting-dismiss btn-secondary" id="companion-greeting-dismiss" aria-label="Dismiss greeting">Dismiss</button>
+          </div>
+          <section class="unified-chat-block independent-chat-wrap" aria-labelledby="chat-heading">
+            <h2 id="chat-heading" class="confirmations-feed-label">Conversation</h2>
+            <div class="unified-chat-stack">
+              <div class="unified-thread-scroll" id="unified-thread-scroll" role="region" aria-label="Messages with Winston">
+                <div class="unified-welcome-intro unified-thread-preamble" id="unified-welcome-intro" role="region" aria-label="Welcome from Winston">
+                  <div class="unified-welcome-intro-body" id="unified-welcome-intro-body"></div>
+                </div>
+                <div class="unified-thread-messages" id="unified-thread" aria-live="polite"></div>
+              </div>
+              <div class="conversation-compose">
+                <label class="qa-dialog-label" for="unified-input" id="unified-compose-label">Message Winston about the selected task, or ask anything about hiring and your pipeline.</label>
+                <button type="button" class="btn-secondary clear-task-focus-btn" id="clear-task-context" style="display:none">Clear task focus</button>
+                <textarea id="unified-input" class="qa-dialog" rows="2" placeholder="Type a message…" aria-label="Message Winston"></textarea>
+                <button type="button" class="confirm-btn" id="unified-send">Send</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="curious-overlay" class="curious-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="curious-overlay-title">
+    <div class="curious-overlay-backdrop" id="curious-overlay-backdrop" tabindex="-1"></div>
+    <div class="curious-overlay-panel">
+      <div class="curious-overlay-header">
+        <h2 id="curious-overlay-title">Explore agents</h2>
+        <button type="button" class="btn-secondary" id="curious-overlay-close">Close</button>
+      </div>
+      <div class="curious-overlay-body">
+        <div id="curious-overlay-cards-view" class="curious-overlay-view">
+          <section class="curious-hero">
+            <p class="tagline" style="margin:0 0 12px">Browse specialist capabilities. Interactive tiles you can try; overview tiles explain how an agent works.</p>
+          </section>
+          <p class="curious-swipe-hint"><strong style="color:#a5b4fc">Interactive</strong> tiles let you try features; <strong style="color:#9ca3af">Overview only</strong> tiles are informational.</p>
+          <div class="curious-cards-wrap">
+            <ul class="curious-cards curious-cards-grid" id="curious-cards" aria-label="Agent catalogue"></ul>
+          </div>
+        </div>
+        <div id="curious-overlay-agent-view" class="curious-overlay-view hidden" role="region" aria-label="Agent detail">
+          <a href="#" class="back-link" id="back-from-curious-agent">← Back to agents</a>
+          <div id="curious-agent-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const state = {
+      currentView: 'home',
+      curiousAgent: null,
+      pendingActions: [
+        { id: 'act-1', type: 'schedule-interview-with-slots', priority: 'high', title: 'Schedule interview with Sarah Chen', detail: 'This candidate has received a 5 star rating from John Smith, hiring manager, with a comment: "Please can you organise an interview – looks like a great candidate."\n\nCandidate for Senior Engineer – suggest Tue 10:00 or Wed 14:00.', agent: 'scheduling-agent', candidateName: 'Sarah Chen' },
+        { id: 'act-2', type: 'bulk-rejection', priority: 'medium', title: 'Send rejection emails to 1 and 2 star candidates', detail: 'The following candidates are rated 1 or 2 stars. Choose a template and confirm to send rejection emails to all.', agent: 'outreach-agent', candidateNames: [ 'Michael Torres', 'Rachel Kim', 'David Okonkwo', 'Sophie Laurent', 'James Mitchell', 'Priya Sharma', 'Tom Fletcher', 'Nina Patel', 'Alex Rivera', 'Maya Johnson' ] },
+        { id: 'act-3', priority: 'medium', title: 'Move Jake Wilson to "Offer extended"', detail: 'Offer accepted; update pipeline stage', agent: 'ats-sync-agent' },
+        { id: 'act-4', type: 'interview-reminder', priority: 'high', title: 'Interview not yet accepted – Emma Richardson', detail: 'Candidate for Product Designer. Slot proposed: Wed 14:00. No response yet.', agent: 'outreach-agent', candidateName: 'Emma Richardson', role: 'Product Designer', draftMessage: 'Hi Emma, just a quick reminder that we\'d love to confirm your interview for the Product Designer role. Could you please confirm your availability for Wednesday 14:00 at your earliest convenience? Looking forward to hearing from you.' },
+        { id: 'act-5', type: 'pending-approval', priority: 'high', title: 'Pending approval – offer for Priya Sharma', detail: 'Blocked by James Mitchell (Hiring Manager, Engineering). Offer packet awaiting sign-off.', agent: 'approval-followup-agent', candidateName: 'Priya Sharma', blockedBy: 'James Mitchell', blockerRole: 'Hiring Manager, Engineering' },
+        { id: 'act-6', type: 'interview-cancelled', priority: 'high', title: 'Interview cancelled – Marcus Webb', detail: 'Candidate for Data Analyst cancelled. Offer next-in-line candidates a new interview via self-scheduling.', agent: 'scheduling-agent', cancelledCandidate: { name: 'Marcus Webb', role: 'Data Analyst' }, backupCandidates: [ { id: 'backup-2', name: 'Yuki Tanaka', role: 'Data Analyst', position: 2, rating: 5 }, { id: 'backup-3', name: 'Omar Hassan', role: 'Data Analyst', position: 3, rating: 4 } ] },
+        { id: 'act-7', type: 'interviewer-not-accepted', priority: 'low', title: 'Interviewer has not yet accepted – Lisa Park', detail: 'Take action when an interviewer has not yet accepted an interview.', note: 'The interviewer was sent the invite 2 days ago. The interview takes place tomorrow.', interviewerName: 'Lisa Park', agent: 'scheduling-agent' },
+        { id: 'act-8', type: 'offer-not-accepted', priority: 'high', title: 'Candidate has not yet accepted job offer – Daniel Foster', detail: 'Take action when a candidate has not yet accepted a job offer. Suggest following up with a phone call to check that the candidate is still planning to accept.', candidateName: 'Daniel Foster', role: 'Senior Product Manager', agent: 'outreach-agent' },
+      ],
+      activityLog: [],
+      kbHelpful: null,
+      kbArticleIndex: null,
+      kbFreeformResponse: null,
+      crmHelpResponse: null,
+      sourcingHelpResponse: null,
+      analyticsLastResponse: null,
+      interviewCancelledScheduleConfirm: null,
+      offerSynopsisShown: {},
+      scheduleInterviewSlotsPanel: null,
+      independentMessages: [],
+      independentReplyIndex: 0,
+      taskChatActionId: null,
+      taskChatReplyIndex: 0,
+      independentFeedbackFlowActive: false,
+      independentFeedbackComplete: false,
+      independentShortlistAwaitingJob: false,
+      independentShortlistAwaitingFilterChoice: false,
+      independentShortlistJobTitle: null,
+      independentShortlistJobRef: null,
+    };
+    var taskChatReplyTemplates = [
+      'I’ve noted that—I’ll fold it into this prioritised action when you confirm. Anything else to edit or amend?',
+      'Got it. I can adjust wording, slots, or who’s involved. Want anything else changed before you confirm?',
+      'Thanks. When you’re ready, hit Confirm and I’ll run the task with these amendments in mind.',
+    ];
+    var independentIntroText = "Pick a task on the left to see full details, or message Winston below to amend the action before confirming.\n\nIf you want, I can also move straight into what's on your mind and I can help you with:\n- Shortlisting your candidates\n- Answer questions about your pipeline, your jobs, candidates and interviews\n- Answering questions about how to do things in the ATS\n- Answering questions about your analytics\n\nUse Explore agents in the header if you are curious about what other agents we have to support you in keeping your recruitment pipeline healthy.";
+    var curiousAgentQaPairs = [
+      { q: 'How many open jobs do I have right now?', r: 'You currently have **12 open jobs** across the organisation. Breakdown: Engineering 4, Product 3, Sales 2, Marketing 2, Operations 1.' },
+      { q: 'How many open jobs am I assigned to as a {hiring manager}?', r: 'As hiring manager for **Jordan Lee**, you are assigned to **5 open jobs** at the moment.' },
+      { q: 'How many open jobs are currently available in {city}?', r: 'There are **7 open jobs** currently listed for **London**.' },
+      { q: 'How many open jobs are currently available in {Country}?', r: 'There are **23 open jobs** available in the **United Kingdom** right now.' },
+      { q: 'How many open positions are there in the {Engineering}department?', r: 'The **Engineering** department has **9 open positions**.' },
+      { q: 'How many applications have been submitted for {job_title}?', r: 'The role **Senior Engineer** has received **47 applications** to date.' },
+      { q: 'How many candidates are currently in each stage for {job_title}?', r: 'For **Senior Engineer**, pipeline counts: Applied 18 · Phone screen 6 · Technical 4 · Final 2 · Offer 1.' },
+    ];
+    var curiousAgentKbArticles = [
+      { q: 'How do I move a candidate to the next stage?', synopsis: 'Open the candidate profile, use the pipeline stage dropdown, and choose the new stage. You can add an internal note for your team in the same flow.', article: 'Moving candidates between stages', url: '#' },
+      { q: 'How do I schedule an interview from the ATS?', synopsis: 'From the candidate or job view, open Interviews → Propose times or send a self-scheduling link. The scheduling agent can sync with interviewers’ calendars.', article: 'Scheduling interviews in the ATS', url: '#' },
+      { q: 'How do I add someone as a hiring manager on a job?', synopsis: 'Edit the job, open the Team section, search for the user, and assign the Hiring manager role. They’ll get notifications for that requisition.', article: 'Job roles and permissions', url: '#' },
+      { q: 'How do I export a list of candidates?', synopsis: 'Go to the job or pipeline view, use Filters if needed, then Actions → Export. Choose CSV or Excel and confirm the fields you need.', article: 'Exporting candidate data', url: '#' },
+      { q: 'Where do I edit rejection email templates?', synopsis: 'Settings → Communications → Templates. Pick Rejection, duplicate an existing template if you like, edit the copy, and save. Jobs can reference template per stage.', article: 'Email templates for candidates', url: '#' },
+    ];
+    function classifyUnifiedHelpHint(text) {
+      var t = ' ' + String(text || '').toLowerCase().replace(/\s+/g, ' ') + ' ';
+      var procedural = /\b(how do i|how can i|how to|where do i|where can i|where is|where are|walk me through|show me how)\b/.test(t);
+      var kbVerbs = /\b(move|schedule|export|add|edit|set up|setup|configure|template|templates|permission|permissions|scorecard|rejection|notify|assign|change|update)\b/.test(t);
+      var atsCtx = /\bats\b|in the ats|in our ats|help centre|help center|knowledge base|documentation|help article/.test(t);
+      var qaTopic = /\b(pipeline|candidates?\b|candidate\b|jobs?\b|job title|interviews?\b|interview\b|applications?\b|application\b|requisition|open positions?\b|open jobs?\b|stage|stages|how many|funnel|conversion|volume of|hiring data)\b/.test(t);
+      if (/\bhow to do things in the ats\b/.test(t) || /\bhow to use the ats\b/.test(t)) return 'kb';
+      if (/\bhow many\b/.test(t) && qaTopic) return 'qa';
+      if (/\bhow to\b/.test(t) && atsCtx) return 'kb';
+      if (procedural && (atsCtx || kbVerbs)) return 'kb';
+      if (qaTopic) return 'qa';
+      return null;
+    }
+    var independentReplyTemplates = [
+      "Thanks — in a full version I'd pull this from your ATS and calendar. Want to go deeper on interview feedback, shortlisting, or scheduling?",
+      "Got it. I can help you structure feedback, compare candidates for a shortlist, or find slots—what should we tackle first?",
+      "Useful context. Tell me more, or pick one: feedback on a specific interview, building a shortlist, or locking in interview times.",
+    ];
+    var independentShortlistAskJobReply = 'Great, just tell me which Job title and please provide job ID so I know which job we are shortlisting for.';
+    var independentShortlistFiltersReply =
+      'Great: You have\n\n' +
+      '1 candidate in New\n' +
+      '38 candidates in In review\n' +
+      '23 candidates at the Interview stage\n\n' +
+      'Here are the Candidate Filters that you can shortlist candidates by:\n' +
+      '- Location - City, state, or country\n' +
+      '- Application status - Applied, screening, interviewing, offered, hired, rejected\n' +
+      '- Match score - How well they fit the job (0-100%)\n' +
+      '- Star rating - Your team\'s ratings (1-5 stars)\n' +
+      '- Application date - When they applied\n' +
+      '- Skills & experience - Specific qualifications\n' +
+      '- Education - Degrees and institutions\n' +
+      '- Years of experience - Total or in specific areas\n\n' +
+      'Let me know what filters you would like to include and if its for a specific stage?';
+    function buildShortlistLocationReply(locationLabel) {
+      var city = (locationLabel || 'London').trim();
+      var job = state.independentShortlistJobTitle || 'Senior Java Engineer';
+      var ref = state.independentShortlistJobRef || 'REF1071L';
+      return 'Here are 4 candidates for ' + job + ' (' + ref + ') whose profile lists ' + city + ' as their location:\n\n' +
+        '1. Alex Morgan — In review · Match 88% · 4★\n' +
+        '2. Priya Shah — Interview stage · Match 82% · 5★\n' +
+        '3. Jordan Ellis — In review · Match 76% · 3★\n' +
+        '4. Sam Okonkwo — New · Match 71% · 4★\n\n' +
+        'I can send this shortlist to the hiring manager for review. Use the Magic Link button below to generate a secure link they can open without logging into the ATS—candidate details stay controlled until the manager proceeds.';
+    }
+    const elements = {
+      curiousCards: document.getElementById('curious-cards'),
+      curiousAgentContent: document.getElementById('curious-agent-content'),
+    };
+    function getActionCardEls(actionId) {
+      return document.querySelectorAll('.unified-col-actions .action-card[data-action-id="' + actionId + '"]');
+    }
+    function getActionCardElForEdit(actionId) {
+      var n = getActionCardEls(actionId);
+      return n.length ? n[0] : null;
+    }
+    function updateUnifiedComposerHint() {
+      var label = document.getElementById('unified-compose-label');
+      var inp = document.getElementById('unified-input');
+      var clearBtn = document.getElementById('clear-task-context');
+      if (!label || !inp) return;
+      if (state.taskChatActionId) {
+        var a = state.pendingActions.find(function(x) { return x.id === state.taskChatActionId; });
+        label.textContent = a
+          ? 'Messaging Winston about: ' + a.title + '.'
+          : 'Messaging Winston about the selected task.';
+        inp.placeholder = 'e.g. Change slots to 30 minutes, add a note…';
+        if (clearBtn) clearBtn.style.display = 'inline-flex';
+      } else {
+        label.textContent = 'Pick a task on the left for in-context messages, or ask anything about hiring, shortlists, feedback, or the help centre.';
+        inp.placeholder = 'Type a message…';
+        if (clearBtn) clearBtn.style.display = 'none';
+      }
+    }
+    function closeTaskChat() {
+      state.taskChatActionId = null;
+      renderActions();
+      updateUnifiedComposerHint();
+    }
+    var scheduleSlotsWinstonPromptSnippet = 'Do you want to edit these time slots or make any amendments to the proposed interview?';
+    function appendScheduleSlotsWinstonPrompt(actionId) {
+      var action = state.pendingActions.find(function(a) { return a.id === actionId; });
+      if (!action || action.type !== 'schedule-interview-with-slots') return;
+      state.taskChatActionId = actionId;
+      var slotPanel = state.scheduleInterviewSlotsPanel;
+      if (slotPanel && slotPanel.actionId === actionId && !slotPanel.winstonPromptLogged) {
+        logActivity('Winston: ' + scheduleSlotsWinstonPromptSnippet + ' — see conversation on the right.', false);
+        slotPanel.winstonPromptLogged = true;
+      }
+      renderActions();
+      updateUnifiedComposerHint();
+      setTimeout(function() {
+        var inp = document.getElementById('unified-input');
+        if (inp) inp.focus();
+      }, 120);
+    }
+    function openTaskChat(actionId) {
+      var action = state.pendingActions.find(function(a) { return a.id === actionId; });
+      if (!action) return;
+      state.taskChatActionId = actionId;
+      var slotOpen = state.scheduleInterviewSlotsPanel && state.scheduleInterviewSlotsPanel.actionId === actionId;
+      if (slotOpen) {
+        var sp = state.scheduleInterviewSlotsPanel;
+        if (sp && !sp.winstonPromptLogged) {
+          logActivity('Winston: ' + scheduleSlotsWinstonPromptSnippet + ' — see conversation on the right.', false);
+          sp.winstonPromptLogged = true;
+        }
+      }
+      renderActions();
+      updateUnifiedComposerHint();
+      setTimeout(function() {
+        var inp = document.getElementById('unified-input');
+        if (inp) inp.focus();
+      }, 100);
+    }
+    function sendTaskChatMessage() {
+      var id = state.taskChatActionId;
+      if (!id) return;
+      var input = document.getElementById('unified-input');
+      if (!input) return;
+      var text = (input.value || '').trim();
+      if (!text) return;
+      state.independentMessages.push({ role: 'user', text: text, actionId: id });
+      input.value = '';
+      renderUnifiedThread();
+      var action = state.pendingActions.find(function(a) { return a.id === id; });
+      var panel = state.scheduleInterviewSlotsPanel;
+      var slotsUpdated = false;
+      var reply;
+      var lower = text.toLowerCase();
+      var mentions30 = /\b30\s*(minute|min)s?\b/.test(lower) || /\bhalf[ -]?hour\b/.test(lower);
+      var slotish = /\bslot/.test(lower) || /\btime\b/.test(lower) || /\binterview\b/.test(lower) || /\bduration\b/.test(lower) || /\bedit\b/.test(lower) || /\bchang/.test(lower) || /\bupdate\b/.test(lower) || /\bproposed\b/.test(lower);
+      if (action && action.type === 'schedule-interview-with-slots' && panel && panel.actionId === id && panel.slots && panel.slots.length) {
+        if (mentions30 && slotish) {
+          panel.slots = panel.slots.map(function(s) { return convertScheduleSlotToDuration(s, 30); });
+          panel.slotDurationMins = 30;
+          slotsUpdated = true;
+          reply = 'Done—I’ve updated every proposed slot on the card to 30 minutes, keeping the same day and start time for each. Have a look and tell me if you’d like any other tweaks before you confirm.';
+        }
+      } else if (action && action.type === 'schedule-interview-with-slots' && mentions30 && slotish) {
+        reply = 'Open “View proposed time slots” on the task card first so the three options are visible—then ask me again and I’ll switch them to 30 minutes on the card.';
+      }
+      if (!reply) {
+        reply = taskChatReplyTemplates[state.taskChatReplyIndex % taskChatReplyTemplates.length];
+        state.taskChatReplyIndex++;
+      }
+      setTimeout(function() {
+        if (state.pendingActions.some(function(a) { return a.id === id; })) {
+          state.independentMessages.push({ role: 'assistant', text: reply, actionId: id });
+          renderUnifiedThread();
+          if (slotsUpdated) renderActions();
+        }
+      }, 450);
+    }
+    function openCuriousOverlay() {
+      state.curiousAgent = null;
+      state.crmHelpResponse = null;
+      state.sourcingHelpResponse = null;
+      var ov = document.getElementById('curious-overlay');
+      if (!ov) return;
+      ov.classList.add('is-open');
+      ov.setAttribute('aria-hidden', 'false');
+      var cardsView = document.getElementById('curious-overlay-cards-view');
+      var agentView = document.getElementById('curious-overlay-agent-view');
+      if (cardsView) cardsView.classList.remove('hidden');
+      if (agentView) agentView.classList.add('hidden');
+      renderCuriousCards();
+    }
+    function closeCuriousOverlay() {
+      var ov = document.getElementById('curious-overlay');
+      if (ov) {
+        ov.classList.remove('is-open');
+        ov.setAttribute('aria-hidden', 'true');
+      }
+      state.curiousAgent = null;
+    }
+    function showView(viewId) {
+      state.currentView = viewId === 'curious' ? 'curious' : 'home';
+      if (viewId === 'curious') openCuriousOverlay();
+      if (viewId === 'home' || viewId === 'focussed') {
+        closeCuriousOverlay();
+        updateAlertBanner();
+        renderActions();
+        renderActivityLog();
+        renderUnifiedThread();
+        updateUnifiedComposerHint();
+      }
+    }
+    function showCuriousAgent(agentId) {
+      closeTaskChat();
+      state.curiousAgent = agentId;
+      var ov = document.getElementById('curious-overlay');
+      if (ov && !ov.classList.contains('is-open')) {
+        ov.classList.add('is-open');
+        ov.setAttribute('aria-hidden', 'false');
+      }
+      var cardsView = document.getElementById('curious-overlay-cards-view');
+      var agentView = document.getElementById('curious-overlay-agent-view');
+      if (cardsView) cardsView.classList.add('hidden');
+      if (agentView) agentView.classList.remove('hidden');
+      renderCuriousAgentContent();
+    }
+    function renderUnifiedThread() {
+      var thread = document.getElementById('unified-thread');
+      if (!thread) return;
+      if (state.independentMessages.length === 0) {
+        thread.innerHTML = '<p class="unified-thread-placeholder">Your messages with Winston will appear here.</p>';
+        return;
+      }
+      thread.innerHTML = state.independentMessages.map(function(m, idx) {
+        var cls = m.role === 'user' ? 'conversation-bubble conversation-bubble--user' : 'conversation-bubble conversation-bubble--assistant';
+        var chip = '';
+        if (m.actionId) {
+          var act = state.pendingActions.find(function(a) { return a.id === m.actionId; });
+          var title = act ? act.title : 'Task';
+          chip = '<div class="conversation-context-chip">Re: ' + escapeHtml(title) + '</div>';
+        }
+        var body;
+        if (m.suggestionList === 'qa' || m.suggestionList === 'kb') {
+          cls += ' conversation-bubble--suggestions';
+          var src = m.suggestionList === 'qa' ? curiousAgentQaPairs : curiousAgentKbArticles;
+          var listHtml = src.map(function(item) {
+            return '<li>' + escapeHtml(item.q) + '</li>';
+          }).join('');
+          var agentLabel = m.suggestionList === 'qa' ? 'Q&amp;A agent' : 'Knowledge base agent';
+          body = '<p style="margin:0 0 2px">' + escapeHtml(m.text) + '</p>' +
+            '<ul class="unified-example-questions" aria-label="Sample questions">' + listHtml + '</ul>' +
+            '<p class="unified-example-footer">Same examples as in <strong>Explore agents</strong> → ' + agentLabel + '. Open there to run a full prototype flow.</p>';
+        } else {
+          body = escapeHtml(m.text);
+          if (m.role === 'assistant' && m.magicLink) {
+            var sent = !!m.magicLinkSent;
+            body += '<div class="independent-magic-link-wrap"><button type="button" class="confirm-btn independent-magic-link-btn" data-magic-link-idx="' + idx + '"' + (sent ? ' disabled' : '') + '>' + (sent ? 'Link sent' : 'Magic Link') + '</button></div>';
+          }
+        }
+        return '<div class="' + cls + '">' + chip + body + '</div>';
+      }).join('');
+      requestAnimationFrame(function() {
+        var scrollEl = document.getElementById('unified-thread-scroll');
+        if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
+      });
+    }
+    function sendUnifiedMessage() {
+      var input = document.getElementById('unified-input');
+      if (!input) return;
+      var text = (input.value || '').trim();
+      if (!text) return;
+      if (state.taskChatActionId) {
+        sendTaskChatMessage();
+        return;
+      }
+      sendIndependentMessageBody(text);
+    }
+    function sendIndependentMessageBody(text) {
+      state.independentMessages.push({ role: 'user', text: text });
+      var input = document.getElementById('unified-input');
+      if (input) input.value = '';
+      renderUnifiedThread();
+      var normalized = text.replace(/\s+/g, ' ').trim().toLowerCase().replace(/\.+$/, '');
+      var prevAssistant = null;
+      for (var pi = state.independentMessages.length - 2; pi >= 0; pi--) {
+        if (state.independentMessages[pi].role === 'assistant') {
+          prevAssistant = state.independentMessages[pi].text;
+          break;
+        }
+      }
+      var isShortlistStart =
+        normalized === 'shortlist top talent' ||
+        normalized === 'shortlist candidates' ||
+        normalized === 'shortlist talent';
+      var afterFeedbackDetailsPrompt = prevAssistant && (prevAssistant.indexOf('Please provide the job title') !== -1 || prevAssistant.indexOf('job title, Job ID, candidate name') !== -1);
+      var afterForgotStarPrompt = prevAssistant && prevAssistant.indexOf('You forgot to add the star rating') !== -1;
+      var hasJobTitle = /job\s*title\s*:/i.test(text) || /^\s*title\s*:/im.test(text);
+      var hasJobId = /job\s*id\s*:/i.test(text) || /^\s*reference\s*:/im.test(text);
+      var hasShortlistJobRef = hasJobId || /\bREF[A-Z0-9]{3,}\b/i.test(text);
+      var hasCandidateName = /candidate\s*name\s*:/i.test(text) || /^\s*candidate\s*:/im.test(text);
+      var hasStarRating = /\bstar\s*rating\s*:\s*[1-5]\b/i.test(text) ||
+        /\brating\s*:\s*[1-5]\b/i.test(text) ||
+        /\b[1-5]\s*\/\s*5\b/.test(text) ||
+        /\b[1-5]\s+stars?\b/i.test(text) ||
+        /\b[1-5]\s*out\s*of\s*5\b/i.test(text) ||
+        /\b(one|two|three|four|five)\s+stars?\b/i.test(text.toLowerCase()) ||
+        /[⭐★]{1,5}/.test(text);
+      var looksLikeFeedbackDetails = hasJobTitle && hasJobId && hasCandidateName;
+      var reply;
+      var logIndependentFeedback = false;
+      var logIndependentShortlist = false;
+      var logIndependentShortlistLocation = false;
+      var assistantExtras = null;
+      var winstonHelpHint = null;
+      if (isShortlistStart) {
+        state.independentFeedbackFlowActive = false;
+        state.independentFeedbackComplete = false;
+        state.independentShortlistAwaitingJob = true;
+        state.independentShortlistAwaitingFilterChoice = false;
+        state.independentShortlistJobTitle = null;
+        state.independentShortlistJobRef = null;
+        reply = independentShortlistAskJobReply;
+      } else if (state.independentShortlistAwaitingFilterChoice && /location\s*:/i.test(text)) {
+        var locMatch = text.match(/location\s*:\s*([^\n]+)/i);
+        var locLabel = locMatch ? locMatch[1].trim() : 'London';
+        reply = buildShortlistLocationReply(locLabel);
+        assistantExtras = { magicLink: true };
+        logIndependentShortlistLocation = true;
+      } else if (state.independentShortlistAwaitingJob && hasJobTitle && hasShortlistJobRef) {
+        var jtMatch = text.match(/job\s*title\s*:\s*([^\n]+)/i);
+        state.independentShortlistJobTitle = jtMatch ? jtMatch[1].trim() : 'Senior Java Engineer';
+        var refMatch = text.match(/\b(REF[A-Z0-9]{3,})\b/i);
+        state.independentShortlistJobRef = refMatch ? refMatch[1] : 'REF1071L';
+        state.independentShortlistAwaitingJob = false;
+        state.independentShortlistAwaitingFilterChoice = true;
+        reply = independentShortlistFiltersReply;
+        logIndependentShortlist = true;
+      } else if (state.independentShortlistAwaitingJob) {
+        reply = 'Please send both the job title and job ID—for example:\n\nJob title: Senior Java Engineer\nJob ID: REF1071L';
+      } else if (normalized === 'provide interview feedback' || normalized === 'provide interview feedbback') {
+        state.independentShortlistAwaitingJob = false;
+        state.independentShortlistAwaitingFilterChoice = false;
+        state.independentFeedbackFlowActive = true;
+        state.independentFeedbackComplete = false;
+        reply = 'Great, please provide the job title, Job ID, candidate name, star rating and feedback comment, if you wish to add one.';
+      } else if (state.independentFeedbackFlowActive && !state.independentFeedbackComplete) {
+        var successNow = hasStarRating && (afterForgotStarPrompt || (afterFeedbackDetailsPrompt && looksLikeFeedbackDetails));
+        if (successNow) {
+          reply = 'Thanks for that feedback, I\'ll update the candidate profile in the ATS and let the recruiter know.';
+          state.independentFeedbackComplete = true;
+          state.independentFeedbackFlowActive = false;
+          logIndependentFeedback = true;
+        } else if (!hasStarRating && (afterFeedbackDetailsPrompt || afterForgotStarPrompt || looksLikeFeedbackDetails)) {
+          reply = 'You forgot to add the star rating. Please include the star rating you want to give, and add a feedback comment if you wish to.';
+        } else {
+          winstonHelpHint = classifyUnifiedHelpHint(text);
+          if (winstonHelpHint) {
+            reply = '__WINSTON_HINT__';
+          } else {
+            reply = independentReplyTemplates[state.independentReplyIndex % independentReplyTemplates.length];
+            state.independentReplyIndex++;
+          }
+        }
+      } else if (!hasStarRating && (afterFeedbackDetailsPrompt || afterForgotStarPrompt || looksLikeFeedbackDetails)) {
+        reply = 'You forgot to add the star rating. Please include the star rating you want to give, and add a feedback comment if you wish to.';
+      } else {
+        winstonHelpHint = classifyUnifiedHelpHint(text);
+        if (winstonHelpHint) {
+          reply = '__WINSTON_HINT__';
+        } else {
+          reply = independentReplyTemplates[state.independentReplyIndex % independentReplyTemplates.length];
+          state.independentReplyIndex++;
+        }
+      }
+      setTimeout(function() {
+        if (reply === '__WINSTON_HINT__' && winstonHelpHint) {
+          var hintText = winstonHelpHint === 'qa'
+            ? 'Here are sample questions about jobs, candidates, interviews, and your pipeline—the same list as in Explore agents → Q&A agent:'
+            : 'Here are sample how-to questions for the ATS—the same list as in Explore agents → Knowledge base agent:';
+          state.independentMessages.push({ role: 'assistant', text: hintText, suggestionList: winstonHelpHint });
+        } else {
+          var assistantMsg = { role: 'assistant', text: reply };
+          if (assistantExtras) {
+            Object.keys(assistantExtras).forEach(function(k) { assistantMsg[k] = assistantExtras[k]; });
+          }
+          state.independentMessages.push(assistantMsg);
+        }
+        renderUnifiedThread();
+        if (logIndependentFeedback) {
+          logActivity('Independent mode: interview feedback received—candidate profile updated in the ATS; recruiter notified.', true);
+          setTimeout(function() {
+            state.independentMessages.push({ role: 'assistant', text: 'How can Next assist you?' });
+            renderUnifiedThread();
+          }, 750);
+        }
+        if (logIndependentShortlist) {
+          logActivity('Independent mode: shortlist flow—pipeline summary and filters shown for the role you specified.', false);
+        }
+        if (logIndependentShortlistLocation) {
+          logActivity('Independent mode: location shortlist shown—Magic Link offered for hiring manager review.', false);
+        }
+      }, 450);
+    }
+    function handleIndependentMagicLinkClick(button) {
+      if (!button || button.disabled) return;
+      var idx = parseInt(button.getAttribute('data-magic-link-idx'), 10);
+      if (isNaN(idx) || !state.independentMessages[idx] || state.independentMessages[idx].magicLinkSent) return;
+      state.independentMessages[idx].magicLinkSent = true;
+      state.independentMessages.push({
+        role: 'assistant',
+        text: 'Magic link created. The hiring manager will receive an email with a secure review page for this shortlist. (Prototype: no email sent.)'
+      });
+      renderUnifiedThread();
+      logActivity('Independent mode: Magic Link generated—shortlist shared with hiring manager for review (prototype).', true);
+    }
+    function escapeHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function logActivity(message, isSuccess) {
+      state.activityLog.push({ ts: Date.now(), message, isSuccess: !!isSuccess });
+    }
+    function renderActivityLog() {}
+    function updateAlertBanner() {
+      var count = state.pendingActions.length;
+      var sub = document.getElementById('companion-greeting-sub');
+      if (!sub) return;
+      if (count === 0) {
+        sub.innerHTML = 'You’re all caught up—<strong>nothing</strong> needs your confirmation right now. Enjoy the quiet.';
+      } else if (count === 1) {
+        sub.innerHTML = 'There’s <strong>1</strong> action waiting for a quick review. When you’re ready, you’ll find it in <strong>Your Top Priorities</strong> on the left.';
+      } else {
+        sub.innerHTML = 'There are <strong>' + count + '</strong> actions waiting for a quick review. Take them at your own pace—they’re listed on the <strong>left</strong>.';
+      }
+    }
+    function getRandomSchedulingSlots() {
+      var pool = [
+        'Monday, 09:00 – 10:00', 'Monday, 14:00 – 15:00', 'Tuesday, 10:00 – 11:00', 'Tuesday, 15:30 – 16:30',
+        'Wednesday, 11:00 – 12:00', 'Wednesday, 13:00 – 14:00', 'Thursday, 09:30 – 10:30', 'Thursday, 16:00 – 17:00',
+        'Friday, 10:00 – 11:00', 'Friday, 14:00 – 15:00'
+      ];
+      var copy = pool.slice();
+      for (var i = copy.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = copy[i]; copy[i] = copy[j]; copy[j] = t;
+      }
+      return copy.slice(0, 3);
+    }
+    function pad2(n) { return n < 10 ? '0' + n : String(n); }
+    function addMinutesFromStartHM(h, min, addMins) {
+      var t = h * 60 + min + addMins;
+      t = ((t % 1440) + 1440) % 1440;
+      var nh = Math.floor(t / 60);
+      var nm = t % 60;
+      return pad2(nh) + ':' + pad2(nm);
+    }
+    function convertScheduleSlotToDuration(slotStr, durationMins) {
+      var raw = String(slotStr || '').trim();
+      var m = raw.match(/^([^,]+),\s*(\d{1,2}):(\d{2})\s*[\u2013\-]\s*(\d{1,2}):(\d{2})\s*$/);
+      if (!m) return slotStr;
+      var day = m[1].trim();
+      var h1 = parseInt(m[2], 10);
+      var min1 = parseInt(m[3], 10);
+      var startStr = pad2(h1) + ':' + pad2(min1);
+      var endStr = addMinutesFromStartHM(h1, min1, durationMins);
+        return day + ', ' + startStr + ' – ' + endStr;
+    }
+    function bindActionCardHandlers(container) {
+      if (!container) return;
+      container.querySelectorAll('.template-option').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var id = btn.dataset.actionId;
+          var template = btn.dataset.template;
+          if (!id || !template) return;
+          state.bulkRejectionTemplate = state.bulkRejectionTemplate || {};
+          state.bulkRejectionTemplate[id] = template;
+          var card = btn.closest('.action-card');
+          if (card) card.querySelectorAll('.template-option').forEach(function(b) { b.classList.remove('selected'); });
+          btn.classList.add('selected');
+        });
+      });
+      container.querySelectorAll('.confirm-btn[data-action-id]').forEach(function(btn) {
+        var id = btn.dataset.actionId;
+        var action = state.pendingActions.find(function(a) { return a.id === id; });
+        if (action && action.type === 'interview-reminder') {
+          btn.addEventListener('click', function() { handleInterviewReminder(id, btn.dataset.send === 'true'); });
+        } else if (action && action.type === 'pending-approval') {
+          btn.addEventListener('click', function() { handlePendingApproval(id, btn.dataset.channel); });
+        } else if (action && action.type === 'interview-cancelled' && btn.dataset.schedulingRequest) {
+          btn.addEventListener('click', function() {
+            state.interviewCancelledScheduleConfirm = { actionId: id, backupId: btn.dataset.backupId, backupName: btn.dataset.backupName || '', slots: getRandomSchedulingSlots() };
+            renderActions();
+          });
+        } else if (action && action.type === 'interview-cancelled' && btn.dataset.backupId) {
+          btn.addEventListener('click', function() { handleInterviewCancelled(id, btn.dataset.backupId, btn.dataset.backupName || ''); });
+        } else if (action && action.type === 'bulk-rejection' && btn.dataset.bulkRejection) {
+          btn.addEventListener('click', function() {
+            var template = (state.bulkRejectionTemplate || {})[id];
+            if (!template) { alert('Please select Template A or Template B first.'); return; }
+            handleBulkRejection(id, template);
+          });
+        } else if (action && action.type === 'interviewer-not-accepted' && btn.dataset.channel) {
+          btn.addEventListener('click', function() { handleInterviewerNotAccepted(id, btn.dataset.channel); });
+        } else if (action && action.type === 'offer-not-accepted' && btn.dataset.offerFollowup) {
+          btn.addEventListener('click', function() { handleOfferNotAccepted(id); });
+        } else if (action && action.type === 'schedule-interview-with-slots' && btn.dataset.confirmScheduleInterview) {
+          btn.addEventListener('click', function() { handleScheduleInterviewConfirm(id); });
+        } else {
+          btn.addEventListener('click', function() { handleConfirm(id); });
+        }
+      });
+      container.querySelectorAll('.btn-secondary[data-action-id]').forEach(function(btn) {
+        var id = btn.dataset.actionId;
+        var action = state.pendingActions.find(function(a) { return a.id === id; });
+        if (action && action.type === 'interview-reminder') {
+          btn.addEventListener('click', function() { handleInterviewReminder(id, false); });
+        } else if (action && action.type === 'pending-approval') {
+          btn.addEventListener('click', function() { handlePendingApproval(id, btn.dataset.channel); });
+        } else if (action && action.type === 'interviewer-not-accepted' && btn.dataset.channel) {
+          btn.addEventListener('click', function() { handleInterviewerNotAccepted(id, btn.dataset.channel); });
+        } else if (action && action.type === 'bulk-rejection' && btn.dataset.bulkMoveRejected) {
+          btn.addEventListener('click', function() { handleBulkRejectionMoveRejected(id); });
+        } else if (action && action.type === 'offer-not-accepted' && btn.dataset.offerSynopsis) {
+          btn.addEventListener('click', function() { handleOfferInterviewSynopsis(id); });
+        } else if (action && action.type === 'schedule-interview-with-slots' && btn.dataset.viewScheduleSlots) {
+          btn.addEventListener('click', function() {
+            state.scheduleInterviewSlotsPanel = { actionId: id, slots: getRandomSchedulingSlots(), slotDurationMins: 60, winstonPromptLogged: false };
+            renderActions();
+            appendScheduleSlotsWinstonPrompt(id);
+          });
+        } else if (action && action.type === 'schedule-interview-with-slots' && btn.dataset.hideScheduleSlots) {
+          btn.addEventListener('click', function() {
+            state.scheduleInterviewSlotsPanel = null;
+            renderActions();
+          });
+        } else if (btn.dataset.schedulingCancel) {
+          btn.addEventListener('click', function() {
+            state.interviewCancelledScheduleConfirm = null;
+            renderActions();
+          });
+        }
+      });
+      container.querySelectorAll('.candidate-profile-link').forEach(function(link) {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          var name = link.dataset.candidateName || link.textContent;
+          alert('Prototype: open candidate profile for ' + name + '.');
+        });
+      });
+    }
+    function renderActionCard(action) {
+      if (action.type === 'schedule-interview-with-slots') {
+        var slotPanel = state.scheduleInterviewSlotsPanel && state.scheduleInterviewSlotsPanel.actionId === action.id;
+        var slotsBlock = '';
+        var opts = '';
+        if (slotPanel && state.scheduleInterviewSlotsPanel.slots) {
+          var sl = state.scheduleInterviewSlotsPanel.slots;
+          var dur = state.scheduleInterviewSlotsPanel.slotDurationMins || 60;
+          var durLabel = dur === 60 ? 'one-hour' : dur + '-minute';
+          slotsBlock = '<div class="scheduling-confirm-panel" style="margin-top:12px"><p>Proposed ' + durLabel + ' interview slots from the availability agent. <strong style="color:#c4b5fd">Talk it through with Winston</strong> in the conversation on the right if you want different times or other changes—or type directly into each slot if you already know the wording you want.</p><ul class="scheduling-slots-editable" aria-label="Proposed time slots">' + sl.map(function(s, i) {
+            return '<li><span class="scheduling-slot-label">Slot ' + (i + 1) + '</span><input type="text" class="scheduling-slot-input" name="scheduling-slot-' + i + '" value="' + escapeHtml(s) + '" autocomplete="off" aria-label="Slot ' + (i + 1) + ' — adjust day or time" /></li>';
+          }).join('') + '</ul><p class="action-detail" style="margin-bottom:12px;color:#90909c">Confirm to send these three options to the candidate for self-scheduling, or hide to review again later.</p><div class="action-options" style="margin-top:0"><button type="button" class="confirm-btn" data-action-id="' + action.id + '" data-confirm-schedule-interview="1">Confirm and schedule interview</button><button type="button" class="btn-secondary" data-action-id="' + action.id + '" data-hide-schedule-slots="1">Hide slots</button></div></div>';
+        }
+        opts = '<div class="action-options" style="margin-top:12px">' + (!slotPanel ? '<button type="button" class="btn-secondary" data-action-id="' + action.id + '" data-view-schedule-slots="1">View proposed time slots</button>' : '') + '</div>';
+        return '<li class="action-card" data-action-id="' + action.id + '"><span class="priority-badge ' + action.priority + '">' + action.priority + '</span><div class="action-content"><p class="action-title">' + escapeHtml(action.title) + '</p><p class="action-detail">' + escapeHtml(action.detail) + '</p><p class="action-agent">Agent: ' + escapeHtml(action.agent) + '</p>' + opts + slotsBlock + '</div></li>';
+      }
+      if (action.type === 'interview-reminder') {
+        return '<li class="action-card" data-action-id="' + action.id + '"><span class="priority-badge ' + action.priority + '">' + action.priority + '</span><div class="action-content"><p class="action-title">' + escapeHtml(action.title) + '</p><p class="action-detail">' + escapeHtml(action.detail) + '</p><span class="action-draft-label">Draft WhatsApp reminder:</span><div class="action-draft">' + escapeHtml(action.draftMessage) + '</div><div class="action-options"><button type="button" class="confirm-btn" data-action-id="' + action.id + '" data-send="true">Yes, send WhatsApp</button><button type="button" class="btn-secondary" data-action-id="' + action.id + '" data-send="false">Skip</button></div></div></li>';
+      }
+      if (action.type === 'pending-approval') {
+        return '<li class="action-card" data-action-id="' + action.id + '"><span class="priority-badge ' + action.priority + '">' + action.priority + '</span><div class="action-content"><p class="action-title">' + escapeHtml(action.title) + '</p><p class="action-detail">' + escapeHtml(action.detail) + '</p><p class="action-agent">Agent: ' + escapeHtml(action.agent) + '</p><div class="action-options"><button type="button" class="confirm-btn" data-action-id="' + action.id + '" data-channel="teams">Follow up via Teams</button><button type="button" class="btn-secondary" data-action-id="' + action.id + '" data-channel="whatsapp">Follow up via WhatsApp</button></div></div></li>';
+      }
+      if (action.type === 'interview-cancelled') {
+        var backupHtml = (action.backupCandidates || []).map(function(b) {
+          return '<div class="backup-candidate"><div class="backup-candidate-info"><p class="backup-candidate-name"><a href="#" class="candidate-profile-link" data-candidate-name="' + escapeHtml(b.name) + '">' + escapeHtml(b.name) + '</a> (position ' + b.position + ')</p><p class="backup-candidate-meta">' + escapeHtml(b.role) + (b.rating ? ' · ' + b.rating + ' star rating' : '') + '</p></div><button type="button" class="confirm-btn" data-action-id="' + action.id + '" data-backup-id="' + escapeHtml(b.id) + '" data-backup-name="' + escapeHtml(b.name) + '" data-scheduling-request="1">Send self-scheduling link via email</button></div>';
+        }).join('');
+        var confirmPanel = '';
+        var pending = state.interviewCancelledScheduleConfirm;
+        if (pending && pending.actionId === action.id) {
+          var slots = pending.slots || [];
+          var slotsHtml = '<ul class="scheduling-slots-list">' + slots.map(function(s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('') + '</ul>';
+          confirmPanel = '<div class="scheduling-confirm-panel" role="region" aria-label="Confirm scheduling"><p>The availability agent has found 3 open one-hour calendar slots:</p>' + slotsHtml + '<p>Can you confirm you wish me to proceed?</p><div class="action-options" style="margin-top:0"><button type="button" class="confirm-btn" data-scheduling-proceed="1" data-action-id="' + escapeHtml(action.id) + '" data-backup-id="' + escapeHtml(pending.backupId) + '" data-backup-name="' + escapeHtml(pending.backupName) + '">Yes, proceed</button><button type="button" class="btn-secondary" data-scheduling-cancel="1" data-action-id="' + escapeHtml(action.id) + '">Cancel</button></div></div>';
+        }
+        return '<li class="action-card" data-action-id="' + action.id + '"><span class="priority-badge ' + action.priority + '">' + action.priority + '</span><div class="action-content"><p class="action-title">' + escapeHtml(action.title) + '</p><p class="action-detail">' + escapeHtml(action.detail) + '</p><p class="action-agent">Agent: ' + escapeHtml(action.agent) + '</p><div class="backup-candidates">' + backupHtml + '</div>' + confirmPanel + '</div></li>';
+      }
+      if (action.type === 'bulk-rejection') {
+        var names = action.candidateNames || [];
+        var listHtml = '<ul class="candidate-list" aria-label="1 and 2 star candidates">' + names.map(function(n) { return '<li>' + escapeHtml(n) + '</li>'; }).join('') + '</ul>';
+        return '<li class="action-card" data-action-id="' + action.id + '"><span class="priority-badge ' + action.priority + '">' + action.priority + '</span><div class="action-content"><p class="action-title">' + escapeHtml(action.title) + '</p><p class="action-detail">' + escapeHtml(action.detail) + '</p><p class="action-agent">Agent: ' + escapeHtml(action.agent) + '</p><div class="candidate-list-wrap"><span class="candidate-list-label">Candidates (1 and 2 star):</span>' + listHtml + '</div><div class="template-options"><span class="candidate-list-label" style="margin-bottom:0">Choose template:</span><button type="button" class="template-option" data-action-id="' + action.id + '" data-template="a">Template A</button><button type="button" class="template-option" data-action-id="' + action.id + '" data-template="b">Template B</button></div><div class="action-options" style="margin-top:14px"><button type="button" class="confirm-btn" data-action-id="' + action.id + '" data-bulk-rejection="1">Confirm and send to all</button><button type="button" class="btn-secondary" data-action-id="' + action.id + '" data-bulk-move-rejected="1">Move ALL to rejected</button></div></div></li>';
+      }
+      if (action.type === 'interviewer-not-accepted') {
+        var noteHtml = action.note ? '<div class="action-draft" style="margin-top:8px">' + escapeHtml(action.note) + '</div>' : '';
+        return '<li class="action-card" data-action-id="' + action.id + '"><span class="priority-badge ' + action.priority + '">' + action.priority + '</span><div class="action-content"><p class="action-title">' + escapeHtml(action.title) + '</p><p class="action-detail">' + escapeHtml(action.detail) + '</p>' + noteHtml + '<p class="action-agent">Agent: ' + escapeHtml(action.agent) + '</p><p class="action-detail" style="margin-top:12px">Ask the interviewer if they have a problem with that time slot, or if we should find a new interviewer:</p><div class="action-options"><button type="button" class="confirm-btn" data-action-id="' + action.id + '" data-channel="slack">Send Slack message</button><button type="button" class="btn-secondary" data-action-id="' + action.id + '" data-channel="teams">Send Teams message</button></div></div></li>';
+      }
+      if (action.type === 'offer-not-accepted') {
+        var synopsisDone = !!(state.offerSynopsisShown && state.offerSynopsisShown[action.id]);
+        var synopsisBtn = synopsisDone
+          ? '<button type="button" class="btn-secondary" disabled style="opacity:0.65;cursor:default">Synopsis added</button>'
+          : '<button type="button" class="btn-secondary" data-action-id="' + action.id + '" data-offer-synopsis="1">Would you like me to create a synopsis of interview history?</button>';
+        return '<li class="action-card" data-action-id="' + action.id + '"><span class="priority-badge ' + action.priority + '">' + action.priority + '</span><div class="action-content"><p class="action-title">' + escapeHtml(action.title) + '</p><p class="action-detail">' + escapeHtml(action.detail) + '</p><p class="action-agent">Agent: ' + escapeHtml(action.agent) + '</p><p class="action-detail" style="margin-top:12px">You can request a brief interview synopsis and/or follow up with a phone call to check the candidate is still planning to accept.</p><div class="action-options">' + synopsisBtn + '<button type="button" class="confirm-btn" data-action-id="' + action.id + '" data-offer-followup="1">Follow up with phone call</button></div></div></li>';
+      }
+      return '<li class="action-card" data-action-id="' + action.id + '"><span class="priority-badge ' + action.priority + '">' + action.priority + '</span><div class="action-content"><p class="action-title">' + escapeHtml(action.title) + '</p><p class="action-detail">' + escapeHtml(action.detail) + '</p><p class="action-agent">Agent: ' + escapeHtml(action.agent) + '</p></div><button type="button" class="confirm-btn" data-action-id="' + action.id + '">Confirm</button></li>';
+    }
+    var priorityOrder = { high: 0, medium: 1, low: 2 };
+    function sortActionsByPriority(actions) {
+      return actions.slice().sort(function(a, b) {
+        var pA = priorityOrder[a.priority] !== undefined ? priorityOrder[a.priority] : 99;
+        var pB = priorityOrder[b.priority] !== undefined ? priorityOrder[b.priority] : 99;
+        return pA - pB;
+      });
+    }
+    function renderActions() {
+      var topEl = document.getElementById('top-actions-list');
+      var restEl = document.getElementById('rest-actions-list');
+      if (state.taskChatActionId && !state.pendingActions.some(function(a) { return a.id === state.taskChatActionId; })) {
+        state.taskChatActionId = null;
+      }
+      if (state.pendingActions.length === 0) {
+        if (topEl) topEl.innerHTML = '<li class="empty-state">No actions pending. All set!</li>';
+        if (restEl) restEl.innerHTML = '';
+        updateUnifiedComposerHint();
+        return;
+      }
+      var sortedActions = sortActionsByPriority(state.pendingActions);
+      var top3 = sortedActions.slice(0, 3);
+      var rest = sortedActions.slice(3);
+      if (topEl) topEl.innerHTML = top3.map(renderActionCard).join('');
+      if (restEl) {
+        restEl.innerHTML = rest.length === 0
+          ? '<li class="empty-state" style="opacity:0.85;font-style:normal">No additional actions beyond your top three.</li>'
+          : rest.map(renderActionCard).join('');
+      }
+      bindActionCardHandlers(topEl);
+      bindActionCardHandlers(restEl);
+      updateUnifiedComposerHint();
+      document.querySelectorAll('.unified-col-actions .action-card[data-action-id]').forEach(function(li) {
+        li.classList.toggle('action-card--selected', state.taskChatActionId === li.dataset.actionId);
+      });
+    }
+    function delay(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+    async function handleScheduleInterviewConfirm(actionId) {
+      var action = state.pendingActions.find(function(a) { return a.id === actionId; });
+      if (!action) return;
+      getActionCardEls(actionId).forEach(function(card) { card.classList.add('confirming'); });
+      var card = getActionCardElForEdit(actionId);
+      var slotInputs = card ? card.querySelectorAll('.scheduling-slot-input') : [];
+      var slotTexts = [];
+      slotInputs.forEach(function(inp) { slotTexts.push(inp.value.trim() || '(empty slot)'); });
+      var slotsSummary = slotTexts.join(' · ');
+      logActivity('Scheduling interview for ' + (action.candidateName || 'Sarah Chen') + ': sending these slots to the candidate — ' + slotsSummary, false);
+      await delay(600);
+      logActivity('ATS updated: scheduling agent sent your edited slot options to ' + (action.candidateName || 'Sarah Chen') + '.', true);
+      await delay(400);
+      logActivity('Interview scheduling initiated (Senior Engineer).', true);
+      state.scheduleInterviewSlotsPanel = null;
+      state.pendingActions = state.pendingActions.filter(function(a) { return a.id !== actionId; });
+      getActionCardEls(actionId).forEach(function(c) { c.classList.remove('confirming'); });
+      renderActions();
+      updateAlertBanner();
+    }
+    async function handleConfirm(actionId) {
+      var action = state.pendingActions.find(function(a) { return a.id === actionId; });
+      if (!action) return;
+      getActionCardEls(actionId).forEach(function(card) { card.classList.add('confirming'); });
+      logActivity('Confirming: ' + action.title, false);
+      await delay(800);
+      logActivity('Agent "' + action.agent + '" executed successfully.', true);
+      await delay(600);
+      logActivity('ATS updated with action: ' + action.title, true);
+      state.pendingActions = state.pendingActions.filter(function(a) { return a.id !== actionId; });
+      getActionCardEls(actionId).forEach(function(c) { c.classList.remove('confirming'); });
+      renderActions();
+      updateAlertBanner();
+    }
+    async function handleInterviewReminder(actionId, sendWhatsApp) {
+      var action = state.pendingActions.find(function(a) { return a.id === actionId; });
+      if (!action) return;
+      getActionCardEls(actionId).forEach(function(card) { card.classList.add('confirming'); });
+      if (sendWhatsApp) {
+        logActivity('Communications agent has sent WhatsApp to ' + action.candidateName + '.', true);
+        await delay(500);
+        logActivity('The ATS has been updated accordingly.', true);
+        await delay(400);
+      } else {
+        logActivity('Skipped reminder for ' + action.candidateName + '. ATS note added.', false);
+        await delay(400);
+      }
+      state.pendingActions = state.pendingActions.filter(function(a) { return a.id !== actionId; });
+      getActionCardEls(actionId).forEach(function(c) { c.classList.remove('confirming'); });
+      renderActions();
+      updateAlertBanner();
+    }
+    async function handlePendingApproval(actionId, channel) {
+      var action = state.pendingActions.find(function(a) { return a.id === actionId; });
+      if (!action) return;
+      getActionCardEls(actionId).forEach(function(card) { card.classList.add('confirming'); });
+      var channelLabel = channel === 'teams' ? 'Teams' : channel === 'email' ? 'Email' : 'WhatsApp';
+      logActivity('Following up with ' + action.blockedBy + ' via ' + channelLabel + ' re: ' + action.candidateName, false);
+      await delay(700);
+      logActivity('ATS notes updated with follow-up for ' + action.candidateName, true);
+      await delay(500);
+      logActivity(channelLabel + ' sent to ' + action.blockedBy + '.', true);
+      state.pendingActions = state.pendingActions.filter(function(a) { return a.id !== actionId; });
+      getActionCardEls(actionId).forEach(function(c) { c.classList.remove('confirming'); });
+      renderActions();
+      updateAlertBanner();
+    }
+    async function handleInterviewCancelled(actionId, backupId, backupName) {
+      if (state.interviewCancelledScheduleConfirm && state.interviewCancelledScheduleConfirm.actionId === actionId) state.interviewCancelledScheduleConfirm = null;
+      var action = state.pendingActions.find(function(a) { return a.id === actionId; });
+      if (!action) return;
+      getActionCardEls(actionId).forEach(function(card) { card.classList.add('confirming'); });
+      logActivity('Organising new interview: self-scheduling link via email to ' + backupName, false);
+      await delay(600);
+      logActivity('ATS updated: interview slot reassigned from ' + action.cancelledCandidate.name + ' to ' + backupName, true);
+      await delay(500);
+      logActivity('Self-scheduling email sent to ' + backupName + '.', true);
+      state.pendingActions = state.pendingActions.filter(function(a) { return a.id !== actionId; });
+      getActionCardEls(actionId).forEach(function(c) { c.classList.remove('confirming'); });
+      renderActions();
+      updateAlertBanner();
+    }
+    async function handleBulkRejection(actionId, template) {
+      var action = state.pendingActions.find(function(a) { return a.id === actionId; });
+      if (!action) return;
+      getActionCardEls(actionId).forEach(function(card) { card.classList.add('confirming'); });
+      var count = (action.candidateNames || []).length;
+      var templateLabel = template === 'a' ? 'Template A' : 'Template B';
+      logActivity('Sending rejection emails (' + templateLabel + ') to ' + count + ' candidates…', false);
+      await delay(700);
+      logActivity('ATS updated: rejection emails sent to all 1 and 2 star candidates.', true);
+      await delay(500);
+      logActivity(count + ' rejection emails sent using ' + templateLabel + '.', true);
+      state.pendingActions = state.pendingActions.filter(function(a) { return a.id !== actionId; });
+      if (state.bulkRejectionTemplate) delete state.bulkRejectionTemplate[actionId];
+      getActionCardEls(actionId).forEach(function(c) { c.classList.remove('confirming'); });
+      renderActions();
+      updateAlertBanner();
+    }
+    async function handleBulkRejectionMoveRejected(actionId) {
+      var action = state.pendingActions.find(function(a) { return a.id === actionId; });
+      if (!action) return;
+      getActionCardEls(actionId).forEach(function(card) { card.classList.add('confirming'); });
+      var count = (action.candidateNames || []).length;
+      logActivity('Moving ' + count + ' candidates to Rejected (no rejection emails sent).', false);
+      await delay(600);
+      logActivity('ATS updated: all listed 1 and 2 star candidates moved to Rejected stage.', true);
+      await delay(400);
+      state.pendingActions = state.pendingActions.filter(function(a) { return a.id !== actionId; });
+      if (state.bulkRejectionTemplate) delete state.bulkRejectionTemplate[actionId];
+      getActionCardEls(actionId).forEach(function(c) { c.classList.remove('confirming'); });
+      renderActions();
+      updateAlertBanner();
+    }
+    async function handleInterviewerNotAccepted(actionId, channel) {
+      var action = state.pendingActions.find(function(a) { return a.id === actionId; });
+      if (!action) return;
+      getActionCardEls(actionId).forEach(function(card) { card.classList.add('confirming'); });
+      var channelLabel = channel === 'slack' ? 'Slack' : 'Teams';
+      logActivity('Sending ' + channelLabel + ' message to ' + action.interviewerName + ': confirm time slot or find new interviewer', false);
+      await delay(600);
+      logActivity('ATS updated: interviewer follow-up sent via ' + channelLabel + '.', true);
+      await delay(400);
+      logActivity(channelLabel + ' message sent to ' + action.interviewerName + '.', true);
+      state.pendingActions = state.pendingActions.filter(function(a) { return a.id !== actionId; });
+      getActionCardEls(actionId).forEach(function(c) { c.classList.remove('confirming'); });
+      renderActions();
+      updateAlertBanner();
+    }
+    function handleOfferInterviewSynopsis(actionId) {
+      if (state.offerSynopsisShown && state.offerSynopsisShown[actionId]) return;
+      var action = state.pendingActions.find(function(a) { return a.id === actionId; });
+      if (!action) return;
+      state.offerSynopsisShown = state.offerSynopsisShown || {};
+      state.offerSynopsisShown[actionId] = true;
+      var name = action.candidateName || 'Candidate';
+      logActivity('Interview synopsis – ' + name + ': Recruiter screen (Nina Patel) – positive, clear motivations. Hiring manager (Chris Aldridge) – strong product sense; wanted a bit more depth on one stakeholder example. Panel (Finance + HR) – brief, both recommended proceed.', true);
+      logActivity('Overall feedback: supportive across stages; no red flags recorded.', true);
+      renderActions();
+    }
+    async function handleOfferNotAccepted(actionId) {
+      var action = state.pendingActions.find(function(a) { return a.id === actionId; });
+      if (!action) return;
+      getActionCardEls(actionId).forEach(function(card) { card.classList.add('confirming'); });
+      logActivity('Following up with phone call: ' + action.candidateName + ' (' + action.role + ') – check if still planning to accept', false);
+      await delay(600);
+      logActivity('ATS updated: offer follow-up (phone call) logged for ' + action.candidateName, true);
+      await delay(400);
+      logActivity('Phone call follow-up scheduled for ' + action.candidateName + '.', true);
+      state.pendingActions = state.pendingActions.filter(function(a) { return a.id !== actionId; });
+      if (state.offerSynopsisShown) delete state.offerSynopsisShown[actionId];
+      getActionCardEls(actionId).forEach(function(c) { c.classList.remove('confirming'); });
+      renderActions();
+      updateAlertBanner();
+    }
+    function bindCuriousCardClicks(container) {
+      if (!container) return;
+      container.querySelectorAll('.curious-card').forEach(function(card) {
+        function openAgent() { showCuriousAgent(card.dataset.agent); }
+        card.addEventListener('click', openAgent);
+        card.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAgent(); } });
+      });
+    }
+    function renderCuriousCards() {
+      if (!elements.curiousCards) return;
+      var cards = [
+        { id: 'qa', title: 'Q&amp;A agent', desc: 'Ask questions about your jobs, candidates, or interviews. Get answers from your ATS data.', interactive: true },
+        { id: 'kb', title: 'Knowledge base agent', desc: 'Ask how to do things in the ATS. Answers from help centre articles with a link to the relevant article, plus thumbs up/down if it was helpful.', interactive: true },
+        { id: 'analytics', title: 'Analytics &amp; recent data', desc: 'Ask analytics questions or browse recent history of cumulative data that has been collected.', interactive: true },
+        { id: 'crm', title: 'Chat with CRM agent', desc: 'Look up candidates saved to your CRM for future roles—search, filter, and start a conversation.', interactive: true },
+        { id: 'sourcing-agent', title: 'Sourcing agent', desc: 'Link alternative sourcing channels—like LinkedIn and other networks—to your open roles so you can find and engage top talent where they already are.', interactive: true },
+        { id: 'availability-agent', title: 'Availability agent', desc: 'Finds when interviewers are free and proposes three concrete time slots for meetings, prescreens, and in-person interviews.', interactive: false },
+        { id: 'scheduling-agent-flow', title: 'Scheduling agent', desc: 'Emails the candidate with your invite template and those three slots so they can pick a time and reply.', interactive: false },
+        { id: 'agentic-interviewer', title: 'Agentic interviewer', desc: 'An AI interviewing agent that can interview potential candidates at their leisure—structured, consistent, and on their schedule.', interactive: false },
+      ];
+      function cardHtml(c) {
+        var inter = c.interactive !== false;
+        var badge = inter
+          ? '<span class="curious-card-badge curious-card-badge--interactive">Interactive</span>'
+          : '<span class="curious-card-badge curious-card-badge--info">Overview only</span>';
+        var cardClass = 'curious-card' + (inter ? '' : ' curious-card--info');
+        var footClass = 'card-open' + (inter ? '' : ' card-open--info');
+        var foot = inter ? 'Open →' : 'View overview →';
+        var aria = inter ? 'Open interactive: ' + c.title : 'View information overview: ' + c.title;
+        return '<li class="' + cardClass + '" role="button" tabindex="0" data-agent="' + c.id + '" aria-label="' + escapeHtml(aria) + '">' +
+          badge +
+          '<h3>' + c.title + '</h3>' +
+          '<p>' + c.desc + '</p>' +
+          '<span class="' + footClass + '">' + foot + '</span></li>';
+      }
+      elements.curiousCards.innerHTML = cards.map(cardHtml).join('');
+      bindCuriousCardClicks(elements.curiousCards);
+    }
+    function renderCuriousAgentContent() {
+      if (!elements.curiousAgentContent || !state.curiousAgent) return;
+      var agent = state.curiousAgent;
+      if (agent === 'qa') {
+        var qaPairs = curiousAgentQaPairs;
+        var examplesHtml = qaPairs.map(function(p, i) {
+          return '<li><button type="button" class="qa-sample-btn" data-qa-ex="' + i + '" aria-label="Show example answer for: ' + escapeHtml(p.q) + '"><span class="qa-ex-check" aria-hidden="true">✅</span><span>' + escapeHtml(p.q) + '</span></button></li>';
+        }).join('');
+        elements.curiousAgentContent.innerHTML =
+          '<section class="curious-hero"><h1>Q&amp;A agent</h1><p class="tagline">Ask about jobs, applications, and candidates in plain English.</p></section>' +
+          '<p class="qa-synopsis"><strong>Synopsis:</strong> Answers counts and summaries from your ATS—open jobs (totals, by hiring manager, city, country, department), application volumes per role, and candidates per pipeline stage. Use placeholders like {city} or {job_title} with your own values.</p>' +
+          '<p class="qa-examples-title">Sample questions</p>' +
+          '<p class="qa-examples-hint">Click a question to load an example answer in the box below. You can edit it or type your own question.</p>' +
+          '<ul class="qa-examples-list" aria-label="Sample questions">' + examplesHtml + '</ul>' +
+          '<label class="qa-dialog-label" for="qa-dialog">Your question or example answer</label>' +
+          '<textarea class="qa-dialog" id="qa-dialog" rows="6" placeholder="Click a sample question above for an example response, or type your own question…"></textarea>' +
+          '<div class="qa-input-wrap" style="margin-top:12px">' +
+            '<button type="button" class="confirm-btn" id="qa-submit">Ask</button>' +
+          '</div>';
+        elements.curiousAgentContent.querySelectorAll('.qa-sample-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var i = parseInt(btn.getAttribute('data-qa-ex'), 10);
+            if (isNaN(i) || !qaPairs[i]) return;
+            var ta = document.getElementById('qa-dialog');
+            if (ta) {
+              ta.value = qaPairs[i].r.replace(/\*\*(.*?)\*\*/g, '$1');
+              ta.focus();
+            }
+          });
+        });
+        var qaSubmit = document.getElementById('qa-submit');
+        if (qaSubmit) qaSubmit.addEventListener('click', function() {
+          var input = document.getElementById('qa-dialog');
+          if (input && input.value.trim()) alert('Q&A agent (prototype): Your question was submitted. In a full version this would call the Q&A agent.');
+        });
+        return;
+      }
+      if (agent === 'kb') {
+        var kbArticles = curiousAgentKbArticles;
+        var samplesHtml = kbArticles.map(function(a, i) {
+          return '<li><button type="button" class="kb-sample-btn" data-kb-ex="' + i + '" aria-label="Show answer: ' + escapeHtml(a.q) + '"><span aria-hidden="true">📄</span><span>' + escapeHtml(a.q) + '</span></button></li>';
+        }).join('');
+        var responseBlock = '';
+        var idx = state.kbArticleIndex;
+        if (idx !== null && idx !== undefined && kbArticles[idx]) {
+          var art = kbArticles[idx];
+          var kbThumbsClass = state.kbHelpful === true ? ' active' : '';
+          var kbThumbsClassDown = state.kbHelpful === false ? ' active' : '';
+          responseBlock =
+            '<div class="kb-response" id="kb-response">' +
+            '<p class="kb-synopsis-heading">Synopsis</p>' +
+            '<div class="kb-answer">' + escapeHtml(art.synopsis) + '</div>' +
+            '<a href="' + escapeHtml(art.url) + '" class="kb-link" id="kb-article-link">View article: ' + escapeHtml(art.article) + ' →</a>' +
+            '<p class="qa-examples-hint" style="margin-top:16px;margin-bottom:8px">Was this helpful?</p>' +
+            '<div class="thumbs">' +
+            '<button type="button" class="thumbs-up' + kbThumbsClass + '" id="kb-thumbs-up" aria-label="Helpful">👍 Yes, helpful</button>' +
+            '<button type="button" class="thumbs-down' + kbThumbsClassDown + '" id="kb-thumbs-down" aria-label="Not helpful">👎 Not helpful</button>' +
+            '</div></div>';
+        } else {
+          responseBlock = '<p class="qa-examples-hint" style="margin-top:20px">Select a sample question above to see a synopsis, link to the full article, and thumbs up / down.</p>';
+        }
+        var kbFf = state.kbFreeformResponse;
+        var kbFreeformPanel = '';
+        if (kbFf && kbFf.question && kbFf.answer) {
+          kbFreeformPanel =
+            '<div class="analytics-response-panel kb-freeform-response" id="kb-freeform-response" role="region" aria-live="polite">' +
+            '<p class="analytics-response-q">Knowledge base answer</p>' +
+            '<p style="margin:0 0 14px;font-size:0.88rem;color:#b8b8c4;line-height:1.45"><strong style="color:#e8e8ec">You asked:</strong> ' + escapeHtml(kbFf.question) + '</p>' +
+            '<div class="analytics-response-a">' + escapeHtml(kbFf.answer) + '</div></div>';
+        }
+        var kbFreeformValue = '';
+        if (kbFf && kbFf.question && !kbArticles.some(function(a) { return a.q === kbFf.question; })) {
+          kbFreeformValue = escapeHtml(kbFf.question);
+        }
+        elements.curiousAgentContent.innerHTML =
+          '<section class="curious-hero"><h1>Knowledge base agent</h1><p class="tagline">How-to answers from your help centre.</p></section>' +
+          '<p class="qa-synopsis"><strong>Synopsis:</strong> Ask how to use the ATS; each topic returns a short summary plus a link to the detailed help article. Say if the answer was helpful.</p>' +
+          '<p class="qa-examples-title">Sample questions</p>' +
+          '<ul class="kb-examples-list" aria-label="Sample knowledge base questions">' + samplesHtml + '</ul>' +
+          responseBlock +
+          '<div class="kb-freeform-block">' +
+            '<p class="qa-examples-title" style="margin-bottom:8px">Ask the knowledge base anything</p>' +
+            '<p class="qa-examples-hint" style="margin-bottom:12px">Type a free-format question—works alongside the sample topics above.</p>' +
+            kbFreeformPanel +
+            '<label class="qa-dialog-label" for="kb-freeform-input">Your question</label>' +
+            '<textarea id="kb-freeform-input" class="qa-dialog" rows="4" placeholder="e.g. How do I set up scorecards for interview panels?" aria-label="Free-format knowledge base question">' + kbFreeformValue + '</textarea>' +
+            '<div class="kb-freeform-actions"><button type="button" class="confirm-btn" id="kb-freeform-submit">Ask</button></div>' +
+          '</div>';
+        elements.curiousAgentContent.querySelectorAll('.kb-sample-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var i = parseInt(btn.getAttribute('data-kb-ex'), 10);
+            if (isNaN(i)) return;
+            state.kbArticleIndex = i;
+            state.kbHelpful = null;
+            state.kbFreeformResponse = null;
+            renderCuriousAgentContent();
+          });
+        });
+        var kbLink = document.getElementById('kb-article-link');
+        if (kbLink) kbLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          var a = kbArticles[state.kbArticleIndex];
+          if (a) alert('Prototype: would open help article "' + a.article + '".');
+        });
+        var kbUp = document.getElementById('kb-thumbs-up');
+        var kbDown = document.getElementById('kb-thumbs-down');
+        if (kbUp) kbUp.addEventListener('click', function() { state.kbHelpful = true; renderCuriousAgentContent(); });
+        if (kbDown) kbDown.addEventListener('click', function() { state.kbHelpful = false; renderCuriousAgentContent(); });
+        var kbFreeformSubmit = document.getElementById('kb-freeform-submit');
+        if (kbFreeformSubmit) kbFreeformSubmit.addEventListener('click', function() {
+          var ta = document.getElementById('kb-freeform-input');
+          var t = ta && ta.value.trim();
+          if (!t) return;
+          state.kbFreeformResponse = {
+            question: t,
+            answer: 'Here’s what I’d return from the help centre (prototype):\n\nI’d match your question to the closest articles and surface a short synopsis plus a link to the full guide. For very specific workflows (like scorecards, permissions, or integrations), I’d also suggest related articles and highlight any steps that need admin access.\n\nIn production, this would search your live knowledge base and learn from thumbs up/down on answers.',
+          };
+          renderCuriousAgentContent();
+        });
+        return;
+      }
+      if (agent === 'analytics') {
+        var analyticsSuggestions = [
+          { q: 'Show the number of offers currently pending by department.', a: 'Offers currently pending by department (prototype data):\n\n• Engineering — 4\n• Product — 2\n• Sales — 1\n• Operations — 1\n\nTotal: 8 pending offers. Engineering has the highest volume; median time in “offer pending” is 12 days there vs 7 days org-wide.' },
+          { q: 'Which sources have the highest application-to-interview conversion?', a: 'Application → interview conversion (last 90 days, prototype):\n\n1. Employee referral — 28%\n2. LinkedIn — 14%\n3. Company careers site — 9%\n4. Indeed — 6%\n\nReferrals outperform other channels; growing referral participation could lift overall funnel conversion.' },
+          { q: 'Show time-to-fill by department or job title.', a: 'Median time-to-fill in days (prototype snapshot):\n\nBy department:\n• Engineering — 38\n• Product — 31\n• Sales — 24\n\nSenior / Lead titles average ~45 days; Associate / mid-level ~22 days. Ask for a specific job family to go deeper.' },
+        ];
+        var resp = state.analyticsLastResponse;
+        var fromSuggestion = resp && analyticsSuggestions.some(function(s) { return s.q === resp.question; });
+        var prevFreeform = resp && resp.question && !fromSuggestion ? escapeHtml(resp.question) : '';
+        var responseHtml = '';
+        if (resp && resp.question && resp.answer) {
+          responseHtml =
+            '<div class="analytics-response-panel" id="analytics-response-panel" role="region" aria-live="polite">' +
+            '<p class="analytics-response-q">Response</p>' +
+            '<p style="margin:0 0 14px;font-size:0.88rem;color:#b8b8c4;line-height:1.45"><strong style="color:#e8e8ec">You asked:</strong> ' + escapeHtml(resp.question) + '</p>' +
+            '<div class="analytics-response-a">' + escapeHtml(resp.answer) + '</div></div>';
+        }
+        var suggestionsHtml = analyticsSuggestions.map(function(s, i) {
+          return '<li><button type="button" class="analytics-suggestion-btn" data-analytics-suggestion="' + i + '">' + escapeHtml(s.q) + '</button></li>';
+        }).join('');
+        elements.curiousAgentContent.innerHTML =
+          '<section class="curious-hero"><h1>Analytics &amp; recent data</h1><p class="tagline">Metrics across hiring, jobs, and candidates.</p></section>' +
+          '<div class="analytics-agent-intro">' +
+            '<p class="analytics-agent-lead">I can find any data and metrics about your hiring processes, your jobs, and your candidates.</p>' +
+            '<p>What would you like to know?</p>' +
+            '<p class="analytics-suggestions-heading">Here are a few suggestions:</p>' +
+            '<ul class="analytics-suggestion-list" aria-label="Suggested analytics questions">' + suggestionsHtml + '</ul>' +
+          '</div>' +
+          responseHtml +
+          '<div class="analytics-freeform-block">' +
+            '<label class="qa-dialog-label" for="analytics-freeform-input">Your own question about analytics</label>' +
+            '<textarea id="analytics-freeform-input" class="qa-dialog" rows="4" placeholder="Type a free-format question about your hiring data, jobs, or candidates…" aria-label="Your analytics question">' + prevFreeform + '</textarea>' +
+            '<div class="analytics-freeform-actions"><button type="button" class="confirm-btn" id="analytics-freeform-submit">Ask</button></div>' +
+          '</div>';
+        analyticsSuggestions.forEach(function(s, i) {
+          var btn = elements.curiousAgentContent.querySelector('[data-analytics-suggestion="' + i + '"]');
+          if (btn) btn.addEventListener('click', function() {
+            state.analyticsLastResponse = { question: s.q, answer: s.a };
+            renderCuriousAgentContent();
+          });
+        });
+        var analyticsSubmit = document.getElementById('analytics-freeform-submit');
+        if (analyticsSubmit) analyticsSubmit.addEventListener('click', function() {
+          var ta = document.getElementById('analytics-freeform-input');
+          var t = ta && ta.value.trim();
+          if (!t) return;
+          state.analyticsLastResponse = {
+            question: t,
+            answer: 'In a live setup I’d run this against your ATS and analytics warehouse. Here’s a prototype answer:\n\nI’d return the metrics, breakdowns, and trends that match your question—typically with charts and exportable tables. Try adding a time range or department to sharpen the result, or tap a suggestion above for sample outputs.',
+          };
+          renderCuriousAgentContent();
+        });
+        return;
+      }
+      if (agent === 'crm') {
+        var crmR = state.crmHelpResponse;
+        var crmRespHtml = '';
+        if (crmR && crmR.question && crmR.answer) {
+          crmRespHtml =
+            '<div class="analytics-response-panel kb-freeform-response" role="region" aria-live="polite">' +
+            '<p class="analytics-response-q">CRM agent (prototype)</p>' +
+            '<p style="margin:0 0 10px;font-size:0.88rem;color:#b8b8c4;line-height:1.45"><strong style="color:#e8e8ec">You asked:</strong> ' + escapeHtml(crmR.question) + '</p>' +
+            '<div class="analytics-response-a">' + escapeHtml(crmR.answer) + '</div></div>';
+        }
+        var crmInputVal = crmR && crmR.question ? escapeHtml(crmR.question) : '';
+        elements.curiousAgentContent.innerHTML =
+          '<section class="curious-hero"><h1>Chat with CRM agent</h1><p class="tagline">Explore candidates already in your talent pool.</p></section>' +
+          '<div class="qa-synopsis" style="margin-top:8px">' +
+          '<p style="margin:0 0 14px;color:#e8e8ec;font-size:1rem;line-height:1.55">Here you can investigate past candidates who have been added to the CRM for potential future positions.</p>' +
+          '<p style="margin:0;color:#b8b8c4;font-size:0.9rem;line-height:1.55">Ask the agent about profiles, tags, last contact, or who might fit an upcoming role. In a full version, answers would be grounded in your live CRM.</p>' +
+          '</div>' +
+          '<div class="agent-help-chat-block">' +
+          '<p class="qa-examples-title" style="margin-bottom:6px">What would you like help with?</p>' +
+          '<p class="qa-examples-hint" style="margin-bottom:14px">Go ahead and type your question or what you’re looking for help with—the CRM agent will use this to respond.</p>' +
+          crmRespHtml +
+          '<label class="qa-dialog-label" for="crm-help-input">Your message</label>' +
+          '<textarea id="crm-help-input" class="qa-dialog" rows="4" placeholder="e.g. Who in the CRM has React experience and was added in the last six months?" aria-label="What you would like help with from the CRM agent">' + crmInputVal + '</textarea>' +
+          '<div class="kb-freeform-actions"><button type="button" class="confirm-btn" id="crm-help-send">Send</button></div></div>';
+        function crmHelpSubmit() {
+          var ta = document.getElementById('crm-help-input');
+          var t = ta && ta.value.trim();
+          if (!t) return;
+          state.crmHelpResponse = {
+            question: t,
+            answer: 'Thanks — in a full version the CRM agent would search your saved candidates, tags, and activity to answer this. You’d see suggested lists, filters, and concrete next steps based on what you asked.',
+          };
+          renderCuriousAgentContent();
+        }
+        var crmSend = document.getElementById('crm-help-send');
+        if (crmSend) crmSend.addEventListener('click', crmHelpSubmit);
+        var crmTa = document.getElementById('crm-help-input');
+        if (crmTa) crmTa.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); crmHelpSubmit(); }
+        });
+        return;
+      }
+      if (agent === 'sourcing-agent') {
+        var srcR = state.sourcingHelpResponse;
+        var srcRespHtml = '';
+        if (srcR && srcR.question && srcR.answer) {
+          srcRespHtml =
+            '<div class="analytics-response-panel kb-freeform-response" role="region" aria-live="polite">' +
+            '<p class="analytics-response-q">Sourcing agent (prototype)</p>' +
+            '<p style="margin:0 0 10px;font-size:0.88rem;color:#b8b8c4;line-height:1.45"><strong style="color:#e8e8ec">You asked:</strong> ' + escapeHtml(srcR.question) + '</p>' +
+            '<div class="analytics-response-a">' + escapeHtml(srcR.answer) + '</div></div>';
+        }
+        var srcInputVal = srcR && srcR.question ? escapeHtml(srcR.question) : '';
+        elements.curiousAgentContent.innerHTML =
+          '<section class="curious-hero"><h1>Sourcing agent</h1><p class="tagline">Multi-channel sourcing beyond the ATS—starting with LinkedIn and room for more.</p></section>' +
+          '<div class="qa-synopsis" style="margin-top:8px">' +
+          '<p style="margin:0 0 14px;color:#e8e8ec;font-size:1rem;line-height:1.55">The sourcing agent connects your open requisitions to <strong>alternative channels</strong> where strong candidates already spend time—<strong>LinkedIn</strong> is the first example, with space to add other job boards, communities, and paid or organic sources over time.</p>' +
+          '<p style="margin:0;color:#b8b8c4;font-size:0.9rem;line-height:1.55">In a full product, Winston would help you pick the role, tailor messaging per channel, set targeting or spend where relevant, and pull applicants and leads back into your ATS in one place.</p>' +
+          '</div>' +
+          '<div class="agent-help-chat-block">' +
+          '<p class="qa-examples-title" style="margin-bottom:6px">What would you like help with?</p>' +
+          '<p class="qa-examples-hint" style="margin-bottom:14px">Describe what you need—e.g. LinkedIn post copy, which role to promote, or how to combine LinkedIn with another channel.</p>' +
+          srcRespHtml +
+          '<label class="qa-dialog-label" for="sourcing-help-input">Your message</label>' +
+          '<textarea id="sourcing-help-input" class="qa-dialog" rows="4" placeholder="e.g. I want to promote our Senior Engineer role on LinkedIn and later add another board—what should I prepare first?" aria-label="What you would like help with for sourcing and channels">' + srcInputVal + '</textarea>' +
+          '<div class="kb-freeform-actions"><button type="button" class="confirm-btn" id="sourcing-help-send">Send</button></div></div>';
+        function sourcingHelpSubmit() {
+          var ta = document.getElementById('sourcing-help-input');
+          var t = ta && ta.value.trim();
+          if (!t) return;
+          state.sourcingHelpResponse = {
+            question: t,
+            answer: 'Thanks — in a full version Winston would map your question to the right requisition, suggest channel-specific copy (LinkedIn and others), help with targeting or budgets where needed, and keep every applicant tied back to the job in your ATS. Your note would drive the next steps in that flow.',
+          };
+          renderCuriousAgentContent();
+        }
+        var srcSend = document.getElementById('sourcing-help-send');
+        if (srcSend) srcSend.addEventListener('click', sourcingHelpSubmit);
+        var srcTa = document.getElementById('sourcing-help-input');
+        if (srcTa) srcTa.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sourcingHelpSubmit(); }
+        });
+        return;
+      }
+      if (agent === 'availability-agent') {
+        elements.curiousAgentContent.innerHTML =
+          '<section class="curious-hero"><h1>Availability agent</h1><p class="tagline">How this agent works</p></section>' +
+          '<p class="curious-overview-banner" role="status">Overview only — this page is for information. There is nothing to interact with here.</p>' +
+          '<div class="qa-synopsis" style="margin-top:8px">' +
+          '<p style="margin:0 0 14px;color:#e8e8ec;font-size:0.95rem;line-height:1.6">The availability agent recognises when you need to <strong>schedule</strong> something—whether that’s a general meeting, a <strong>prescreening interview</strong>, or an <strong>in-person interview</strong>.</p>' +
+          '<p style="margin:0 0 12px;color:#b8b8c4;font-size:0.9rem;line-height:1.55">It then:</p>' +
+          '<ul style="margin:0 0 0 1.1rem;padding:0;color:#c8c8d0;font-size:0.9rem;line-height:1.65">' +
+          '<li style="margin-bottom:8px">Looks at <strong>one or more internal people’s calendars</strong> (interviewers, hiring managers, etc.).</li>' +
+          '<li style="margin-bottom:8px">Finds windows that work for <strong>everyone who needs to attend</strong>.</li>' +
+          '<li style="margin-bottom:8px">Selects <strong>three open slots</strong> that meet those constraints.</li>' +
+          '<li>Proposes those three options so the next step (usually the scheduling agent) can offer them to the candidate.</li>' +
+          '</ul></div>';
+        return;
+      }
+      if (agent === 'scheduling-agent-flow') {
+        elements.curiousAgentContent.innerHTML =
+          '<section class="curious-hero"><h1>Scheduling agent</h1><p class="tagline">How this agent works</p></section>' +
+          '<p class="curious-overview-banner" role="status">Overview only — this page is for information. There is nothing to interact with here.</p>' +
+          '<div class="qa-synopsis" style="margin-top:8px">' +
+          '<p style="margin:0 0 14px;color:#e8e8ec;font-size:0.95rem;line-height:1.6">The scheduling agent picks up <strong>after</strong> the availability agent. It uses the <strong>three slots</strong> that the availability agent has already identified.</p>' +
+          '<p style="margin:0 0 12px;color:#b8b8c4;font-size:0.9rem;line-height:1.55">It then:</p>' +
+          '<ul style="margin:0 0 0 1.1rem;padding:0;color:#c8c8d0;font-size:0.9rem;line-height:1.65">' +
+          '<li style="margin-bottom:8px">Reaches out to the <strong>candidate by email</strong>, using the <strong>relevant invite template</strong> for that stage.</li>' +
+          '<li style="margin-bottom:8px">Includes the <strong>three proposed time slots</strong> in the message.</li>' +
+          '<li>Asks the candidate to <strong>choose a slot and respond</strong>—their selection flows back into your ATS and calendars.</li>' +
+          '</ul></div>';
+        return;
+      }
+      if (agent === 'agentic-interviewer') {
+        elements.curiousAgentContent.innerHTML =
+          '<section class="curious-hero"><h1>Agentic interviewer</h1><p class="tagline">AI-led interviews, on the candidate’s time</p></section>' +
+          '<p class="curious-overview-banner" role="status">Overview only — this page is for information. There is nothing to interact with here.</p>' +
+          '<div class="qa-synopsis" style="margin-top:8px">' +
+          '<p style="margin:0 0 14px;color:#e8e8ec;font-size:0.95rem;line-height:1.6">The <strong>agentic interviewer</strong> is an <strong>AI interviewing agent</strong>. It can conduct structured interviews with <strong>potential candidates at their leisure</strong>—whenever they’re ready to start or continue—without needing to align live diaries for an early screening step.</p>' +
+          '<p style="margin:0;color:#b8b8c4;font-size:0.9rem;line-height:1.55">In a full product, you’d define the role, competencies, and question flow; the agent would run the conversation, capture responses, and surface a concise summary for your hiring team.</p>' +
+          '</div>';
+        return;
+      }
+    }
+    function init() {
+      var actionsCol = document.querySelector('.unified-col-actions');
+      if (actionsCol) {
+        actionsCol.addEventListener('click', function(e) {
+          if (e.target.closest('button') || e.target.closest('a.candidate-profile-link')) return;
+          if (e.target.closest('input') || e.target.closest('textarea')) return;
+          if (e.target.closest('summary')) return;
+          var card = e.target.closest('.action-card');
+          if (!card || !card.dataset.actionId) return;
+          openTaskChat(card.dataset.actionId);
+        });
+      }
+      var clearTask = document.getElementById('clear-task-context');
+      if (clearTask) clearTask.addEventListener('click', function() { closeTaskChat(); });
+      var exploreBtn = document.getElementById('btn-explore-agents');
+      if (exploreBtn) exploreBtn.addEventListener('click', function() { showView('curious'); });
+      var curiousClose = document.getElementById('curious-overlay-close');
+      if (curiousClose) curiousClose.addEventListener('click', function() { closeCuriousOverlay(); });
+      var curiousBackdrop = document.getElementById('curious-overlay-backdrop');
+      if (curiousBackdrop) curiousBackdrop.addEventListener('click', function() { closeCuriousOverlay(); });
+      var greetingCard = document.getElementById('companion-greeting-card');
+      var greetingDismiss = document.getElementById('companion-greeting-dismiss');
+      if (greetingDismiss && greetingCard) {
+        greetingDismiss.addEventListener('click', function() { greetingCard.classList.add('hidden'); });
+      }
+      var uniSend = document.getElementById('unified-send');
+      var uniInput = document.getElementById('unified-input');
+      if (uniSend) uniSend.addEventListener('click', sendUnifiedMessage);
+      if (uniInput) uniInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendUnifiedMessage(); }
+      });
+      var uniThread = document.getElementById('unified-thread');
+      if (uniThread) {
+        uniThread.addEventListener('click', function(e) {
+          var btn = e.target.closest('.independent-magic-link-btn');
+          if (!btn) return;
+          e.preventDefault();
+          handleIndependentMagicLinkClick(btn);
+        });
+      }
+      var backCurious = document.getElementById('back-from-curious-agent');
+      if (backCurious) backCurious.addEventListener('click', function(e) {
+        e.preventDefault();
+        state.curiousAgent = null;
+        var cardsView = document.getElementById('curious-overlay-cards-view');
+        var agentView = document.getElementById('curious-overlay-agent-view');
+        if (cardsView) cardsView.classList.remove('hidden');
+        if (agentView) agentView.classList.add('hidden');
+        renderCuriousCards();
+      });
+      showView('home');
+      var welcomeIntroBody = document.getElementById('unified-welcome-intro-body');
+      if (welcomeIntroBody) welcomeIntroBody.textContent = independentIntroText;
+      logActivity('Companion loaded. You have actions awaiting confirmation.', false);
+    }
+    init();
+  </script>
+</body>
+</html>
